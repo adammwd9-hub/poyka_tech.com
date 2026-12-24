@@ -1,0 +1,2976 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boyka — مكتبة أدوات Termux الشاملة</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='900' font-size='38' fill='%23052016'%3EB%3C/text%3E%3C/svg%3E" />
+  <meta name="description" content="مكتبة Boyka المنظمة لجميع أدوات Termux مع بحث ذكي بالعربية والإنجليزية، نسخ فوري للأوامر، ومولّد سكربت تثبيت جماعي." />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      --background: #0b0f10;
+      --content: #0f1416;
+      --card: #12181b;
+      --card-border: #1e282d;
+      --border: #233036;
+      --foreground: #eef2f3;
+      --muted-foreground: #96a5ab;
+      --placeholder: #6c7d84;
+      --code-foreground: #5eead4;
+      --primary: #10b981;
+      --primary-foreground: #052016;
+      --secondary: #182226;
+      --secondary-foreground: #e5ecef;
+      --accent: #134e3f;
+      --link: #34d399;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #f87171;
+    }
+    html.light {
+      --background: #f5f7f6;
+      --content: #ffffff;
+      --card: #ffffff;
+      --card-border: #e2e8e6;
+      --border: #d4ddda;
+      --foreground: #0f171a;
+      --muted-foreground: #526369;
+      --placeholder: #7a8b91;
+      --code-foreground: #065f46;
+      --primary: #059669;
+      --primary-foreground: #ffffff;
+      --secondary: #edf2f0;
+      --secondary-foreground: #0f171a;
+      --accent: #d1fae5;
+      --link: #047857;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    input[type="search"]::-webkit-search-cancel-button,
+    input[type="search"]::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .bidi-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      text-align: left;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      font-family: system-ui, -apple-system, "Segoe UI", "Tahoma", "Noto Sans Arabic", sans-serif;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tool-card {
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .tool-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .cmd-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+    .boyka-wordmark {
+      letter-spacing: 0.14em;
+      line-height: 0.95;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up {
+      animation: fadeUp 220ms ease both;
+    }
+    .modal-backdrop {
+      backdrop-filter: blur(4px);
+    }
+    .copy-toast {
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-screen antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-[var(--background)]/95 border-b border-[var(--border)] backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2 shrink-0 group" id="nav-brand-link">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-black text-sm tracking-tight shrink-0">B</span>
+        <span class="font-black text-sm sm:text-base tracking-[0.1em] sm:tracking-[0.12em] uppercase text-[var(--foreground)]">BOYKA</span>
+        <span class="hidden sm:inline-block text-xs text-[var(--muted-foreground)] border-r border-[var(--border)] pr-2.5">دليل أدوات Termux</span>
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-2 shrink-0" aria-label="أدوات سريعة">
+        <button id="btn-open-guide" type="button" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] transition-colors whitespace-nowrap">
+          <span class="sm:hidden">دليل</span><span class="hidden sm:inline">بداية سريعة</span>
+        </button>
+        <button id="btn-open-banner" type="button" class="px-2 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] transition-colors whitespace-nowrap">
+          <span class="sm:hidden">بنر</span><span class="hidden sm:inline">مولّد البنر</span>
+        </button>
+        <button id="btn-open-bundle-top" type="button" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] hover:border-[var(--primary)] transition-colors whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="hidden sm:inline">الحقيبة</span>
+          <span id="bundle-count-top" class="inline-flex items-center justify-center min-w-[1.25rem] h-5 px-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold tabular-nums">0</span>
+        </button>
+        <button id="btn-theme-toggle" type="button" aria-label="تبديل الوضع" title="تبديل الوضع الليلي/النهاري" class="p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] transition-colors shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="top" class="max-w-7xl mx-auto px-4 sm:px-6 pb-28">
+
+    <!-- Hero Section with Huge Bold BOYKA Title & Bilingual Search -->
+    <section class="pt-8 pb-6 sm:pt-12 sm:pb-8 text-center border-b border-[var(--border)]">
+      <div class="max-w-3xl mx-auto">
+        <p class="text-xs sm:text-sm font-medium text-[var(--muted-foreground)] mb-2">
+          المكتبة العربية المنظمة لأدوات الطرفية والأوامر
+        </p>
+
+        <h1 class="boyka-wordmark text-[clamp(3.2rem,11vw,6.8rem)] text-[var(--foreground)] select-none my-1" dir="ltr">
+          BOYKA
+        </h1>
+
+        <p class="mt-3 text-sm sm:text-base text-[var(--muted-foreground)] max-w-xl mx-auto leading-relaxed">
+          كل أدوات <span dir="ltr" class="font-semibold text-[var(--foreground)]">Termux</span> المهمة في مكان واحد منظم باسم <span dir="ltr" class="font-bold text-[var(--foreground)]">Boyka</span> — ابحث باسم الأداة بالعربي أو بالإنجليزي وانسخ أمر التثبيت بضغطة واحدة.
+        </p>
+
+        <!-- Primary Bilingual Search Bar -->
+        <div class="mt-6 sm:mt-8 max-w-2xl mx-auto">
+          <div class="relative flex items-center bg-[var(--card)] border-2 border-[var(--border)] focus-within:border-[var(--primary)] rounded-2xl shadow-sm transition-colors">
+            <span class="pr-4 pl-2 text-[var(--muted-foreground)] shrink-0 pointer-events-none" aria-hidden="true">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <label for="search-input" class="sr-only">ابحث عن أداة Termux بالعربية أو الإنجليزية</label>
+            <input
+              id="search-input"
+              type="search"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="ابحث عن أداة بالعربي أو الإنجليزي... (مثال: Nmap، بايثون، تحميل فيديو، شبكة)"
+              class="w-full py-3.5 sm:py-4 pl-10 bg-transparent text-sm sm:text-base text-[var(--foreground)] placeholder-[var(--placeholder)] focus:outline-none min-w-0"
+            />
+            <button
+              id="search-clear"
+              type="button"
+              aria-label="مسح البحث"
+              class="hidden absolute left-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+
+          <!-- Quick Suggestion Chips -->
+          <div class="mt-3 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] ml-1">بحث سريع:</span>
+            <button type="button" data-quick-search="Python" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">Python</button>
+            <button type="button" data-quick-search="Nmap" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">Nmap</button>
+            <button type="button" data-quick-search="تحميل فيديو" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">تحميل فيديو</button>
+            <button type="button" data-quick-search="شبكة" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">شبكة</button>
+            <button type="button" data-quick-search="تشفير" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">تشفير</button>
+            <button type="button" data-quick-search="Git" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">Git</button>
+            <button type="button" data-quick-search="SSH" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">SSH</button>
+            <button type="button" data-quick-search="فحص" class="quick-chip px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">فحص</button>
+          </div>
+        </div>
+
+        <!-- Compact Stats Row -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-[var(--muted-foreground)]">
+          <span><strong id="stat-total-tools" class="text-[var(--foreground)] tabular-nums">0</strong> أداة منظمة</span>
+          <span class="hidden sm:inline">•</span>
+          <span><strong id="stat-total-cats" class="text-[var(--foreground)] tabular-nums">0</strong> أقسام رئيسية</span>
+          <span class="hidden sm:inline">•</span>
+          <span>اختصار البحث: <kbd dir="ltr" class="cmd-box px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)]">/</kbd></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Tabs & Filter Toolbar -->
+    <section class="py-4 sticky top-14 z-20 bg-[var(--background)]/95 border-b border-[var(--border)] backdrop-blur">
+      <div class="flex flex-col gap-2.5">
+        <!-- Category Pills (Horizontal Scroll) -->
+        <div id="category-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="أقسام الأدوات"></div>
+
+        <!-- Secondary Row: Result Count + Manager Filter + Favorites + Expand/Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="results-summary" class="text-[var(--muted-foreground)] font-medium">عرض جميع الأدوات</span>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <label for="method-filter" class="sr-only">طريقة التثبيت</label>
+            <select id="method-filter" class="bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] rounded-lg px-2.5 py-1.5 text-xs focus:outline-none focus:border-[var(--primary)]">
+              <option value="all">كل طرق التثبيت</option>
+              <option value="pkg">pkg (الرسمي)</option>
+              <option value="git">git clone</option>
+              <option value="pip">pip (Python)</option>
+              <option value="go">go install</option>
+              <option value="npm">npm (Node)</option>
+              <option value="gem">gem (Ruby)</option>
+              <option value="builtin">أمر مدمج</option>
+            </select>
+
+            <button id="btn-toggle-favs" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:border-[var(--primary)] transition-colors whitespace-nowrap" aria-pressed="false">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              <span>المفضلة</span>
+              <span id="fav-count" class="tabular-nums text-[var(--muted-foreground)]">(0)</span>
+            </button>
+
+            <button id="btn-reset-filters" type="button" class="hidden px-2.5 py-1.5 rounded-lg text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--card)] border border-transparent hover:border-[var(--border)] transition-colors whitespace-nowrap">
+              إعادة ضبط
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools Catalog Output -->
+    <section id="tools-container" class="mt-6 space-y-10" aria-live="polite"></section>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden my-16 text-center max-w-md mx-auto">
+      <div class="w-12 h-12 rounded-2xl bg-[var(--card)] border border-[var(--border)] mx-auto flex items-center justify-center text-[var(--muted-foreground)] mb-4">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </div>
+      <h2 class="text-base font-bold text-[var(--foreground)]">مفيش نتائج مطابقة</h2>
+      <p id="empty-state-desc" class="text-sm text-[var(--muted-foreground)] mt-1.5">جرّب تكتب اسم الأداة بالإنجليزي أو كلمة تانية أبسط بالعربي.</p>
+      <button id="btn-empty-reset" type="button" class="mt-4 px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold hover:opacity-90 transition-opacity">
+        عرض كل الأدوات
+      </button>
+    </div>
+
+    <!-- Educational Notice & Footer -->
+    <footer class="mt-14 pt-6 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
+      <div class="text-center sm:text-right">
+        <p class="font-bold text-[var(--foreground)] tracking-[0.08em] uppercase" dir="ltr">BOYKA • TERMUX TOOLS</p>
+        <p class="mt-1">جميع أدوات الشبكات والأمن السيبراني هنا للاستخدام التعليمي والتجربة على أنظمتك المصرّح بها فقط.</p>
+      </div>
+      <p class="text-center sm:text-left shrink-0">
+        يفضل تثبيت <span dir="ltr" class="font-semibold text-[var(--foreground)]">Termux</span> من <span dir="ltr">F-Droid</span> أو <span dir="ltr">GitHub</span> للحصول على أحدث الحزم.
+      </p>
+    </footer>
+  </main>
+
+  <!-- Floating Bundle Bar -->
+  <div id="bundle-bar" class="hidden fixed bottom-4 inset-x-4 z-30 max-w-2xl mx-auto">
+    <div class="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--card)] border border-[var(--primary)] shadow-lg">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold tabular-nums shrink-0" id="bundle-count-bar">0</span>
+        <div class="min-w-0">
+          <p class="text-sm font-bold text-[var(--foreground)] truncate">حقيبة التثبيت جاهزة</p>
+          <p class="text-xs text-[var(--muted-foreground)] truncate">أمر واحد يثبّت كل الأدوات اللي اخترتها</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-copy-bundle-quick" type="button" class="px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition-opacity whitespace-nowrap">
+          نسخ الأمر
+        </button>
+        <button id="btn-open-bundle-bar" type="button" class="px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold hover:border-[var(--primary)] transition-colors whitespace-nowrap">
+          مراجعة
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tool Detail Modal -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="detail-method-badge" dir="ltr" class="cmd-box px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></span>
+            <span id="detail-category-badge" class="px-2 py-0.5 rounded-md text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)]"></span>
+          </div>
+          <h2 id="detail-title" class="text-xl font-black text-[var(--foreground)]" dir="ltr"></h2>
+          <p id="detail-ar-name" class="text-sm font-medium text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button id="btn-close-detail" type="button" aria-label="إغلاق" class="p-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)] transition-colors shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4">
+        <div>
+          <h3 class="text-xs font-semibold text-[var(--muted-foreground)] mb-1">الشرح</h3>
+          <p id="detail-desc" class="text-sm text-[var(--foreground)] leading-relaxed"></p>
+          <p id="detail-en-desc" dir="ltr" class="bidi-ltr text-xs text-[var(--muted-foreground)] mt-1.5"></p>
+        </div>
+
+        <div id="detail-prereq-wrap" class="hidden p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs">
+          <span class="font-semibold text-[var(--foreground)]">متطلبات مسبقة: </span>
+          <span id="detail-prereq" class="text-[var(--muted-foreground)]"></span>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-semibold text-[var(--muted-foreground)]">أمر التثبيت</h3>
+            <button id="detail-copy-install" type="button" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ الأمر</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs sm:text-sm p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-all"><code id="detail-install-cmd"></code></pre>
+        </div>
+
+        <div id="detail-usage-wrap">
+          <div class="flex items-center justify-between mb-1.5">
+            <h3 class="text-xs font-semibold text-[var(--muted-foreground)]">مثال تشغيل سريع</h3>
+            <button id="detail-copy-usage" type="button" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ المثال</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs sm:text-sm p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-all"><code id="detail-usage-cmd"></code></pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">كلمات البحث المرتبطة</h3>
+          <div id="detail-tags" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="detail-bundle-btn" type="button" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition-opacity"></button>
+          <button id="detail-fav-btn" type="button" class="px-3.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold hover:border-[var(--primary)] transition-colors"></button>
+        </div>
+        <a id="detail-repo-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden text-xs font-semibold text-[var(--link)] hover:underline">المصدر الرسمي ←</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bundle Modal -->
+  <div id="bundle-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bundle-title">
+    <div class="w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+        <div>
+          <h2 id="bundle-title" class="text-lg font-black text-[var(--foreground)]">حقيبة التثبيت السريع — Boyka</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">اختر الأدوات التي تريدها وسيتم تجميعها في سكربت Termux واحد جاهز للنسخ.</p>
+        </div>
+        <button id="btn-close-bundle" type="button" aria-label="إغلاق" class="p-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="bundle-body" class="py-4 space-y-4">
+        <div id="bundle-empty-msg" class="py-8 text-center text-sm text-[var(--muted-foreground)]">
+          لسه ما أضفتش أدوات للحقيبة. اضغط <strong class="text-[var(--foreground)]">+ إضافة</strong> على أي أداة لتجميعها هنا.
+        </div>
+
+        <div id="bundle-content" class="hidden space-y-4">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[var(--foreground)]">الأدوات المختارة (<span id="bundle-list-count" class="tabular-nums">0</span>)</span>
+            <button id="btn-clear-bundle" type="button" class="text-[var(--error)] hover:underline font-medium">تفريغ الحقيبة</button>
+          </div>
+
+          <div id="bundle-list" class="flex flex-wrap gap-1.5"></div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="bundle-include-update" class="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer select-none">
+                <input id="bundle-include-update" type="checkbox" checked class="accent-[var(--primary)]" />
+                <span>تضمين تحديث الحزم <code dir="ltr" class="cmd-box text-[var(--foreground)]">pkg update && pkg upgrade -y</code></span>
+              </label>
+            </div>
+            <pre dir="ltr" class="cmd-box text-left text-xs p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-all"><code id="bundle-script"></code></pre>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <button id="btn-copy-bundle-script" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition-opacity">
+              نسخ السكربت كامل
+            </button>
+            <button id="btn-download-bundle-sh" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] text-xs font-semibold hover:border-[var(--primary)] transition-colors">
+              تحميل ملف boyka-install.sh
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Start Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+        <div>
+          <h2 id="guide-title" class="text-lg font-black text-[var(--foreground)]">بداية سريعة في Termux</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">أول خطوات أساسية بعد تثبيت التطبيق من F-Droid أو GitHub</p>
+        </div>
+        <button id="btn-close-guide" type="button" aria-label="إغلاق" class="p-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4 text-sm">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--foreground)]">1. تحديث النظام والحزم</span>
+            <button type="button" data-copy-text="pkg update -y && pkg upgrade -y" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto">pkg update -y && pkg upgrade -y</pre>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--foreground)]">2. إعطاء صلاحية الوصول لملفات الهاتف</span>
+            <button type="button" data-copy-text="termux-setup-storage" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto">termux-setup-storage</pre>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--foreground)]">3. تثبيت حزمة البداية الأساسية (Boyka Starter)</span>
+            <button type="button" data-copy-text="pkg install -y git python curl wget nano openssh zip unzip" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto">pkg install -y git python curl wget nano openssh zip unzip</pre>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[var(--foreground)]">4. تفعيل المستودعات الإضافية (اختياري)</span>
+            <button type="button" data-copy-text="pkg install -y tur-repo x11-repo root-repo" class="text-xs font-semibold text-[var(--primary)] hover:underline">نسخ</button>
+          </div>
+          <pre dir="ltr" class="cmd-box text-left text-xs p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto">pkg install -y tur-repo x11-repo root-repo</pre>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)] bg-[var(--background)] border border-[var(--border)] p-3 rounded-xl leading-relaxed">
+          ملاحظة مهمة: لو واجهت خطأ في التحميل أو فشل <code dir="ltr" class="cmd-box">pkg update</code>، شغّل أمر <code dir="ltr" class="cmd-box text-[var(--foreground)]">termux-change-repo</code> لاختيار سيرفر أسرع وأقرب لك.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Boyka Banner Generator Modal -->
+  <div id="banner-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/55 modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="banner-title">
+    <div class="w-full sm:max-w-xl max-h-[90vh] overflow-y-auto rounded-t-2xl sm:rounded-2xl bg-[var(--card)] border border-[var(--border)] shadow-xl p-5 sm:p-6">
+      <div class="flex items-start justify-between gap-3 pb-4 border-b border-[var(--border)]">
+        <div>
+          <h2 id="banner-title" class="text-lg font-black text-[var(--foreground)]">مولّد بنر Termux باسمك</h2>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">خلّي اسم <strong class="text-[var(--foreground)]">BOYKA</strong> يظهر بشكل ضخم أول ما تفتح Termux</p>
+        </div>
+        <button id="btn-close-banner" type="button" aria-label="إغلاق" class="p-2 rounded-xl text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--background)]">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="py-4 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="banner-name-input" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">الاسم (بالإنجليزي)</label>
+            <input id="banner-name-input" type="text" value="BOYKA" maxlength="20" dir="ltr" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]" />
+          </div>
+          <div>
+            <label for="banner-font-select" class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1">الخط</label>
+            <select id="banner-font-select" class="w-full px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] focus:outline-none focus:border-[var(--primary)]">
+              <option value="standard">Standard (كلاسيك)</option>
+              <option value="slant">Slant (مائل)</option>
+              <option value="big">Big (كبير)</option>
+              <option value="small">Small (صغير)</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)] cursor-pointer">
+          <input id="banner-lolcat-check" type="checkbox" checked class="accent-[var(--primary)]" />
+          <span>تلوين البنر بألوان قوس قزح باستخدام <code dir="ltr" class="cmd-box text-[var(--foreground)]">lolcat</code></span>
+        </label>
+
+        <div>
+          <span class="block text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">أمر التثبيت والتفعيل التلقائي</span>
+          <pre dir="ltr" class="cmd-box text-left text-xs p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-all"><code id="banner-cmd-output"></code></pre>
+        </div>
+
+        <button id="btn-copy-banner-cmd" type="button" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition-opacity">
+          نسخ أمر البنر
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="copy-toast" class="copy-toast pointer-events-none opacity-0 translate-y-2 fixed bottom-20 left-1/2 -translate-x-1/2 z-[60] px-4 py-2 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-bold shadow-lg whitespace-nowrap" role="status" aria-live="polite">
+    تم النسخ بنجاح
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'all', name: 'الكل', enName: 'All Tools' },
+      { id: 'essentials', name: 'الأساسيات والنظام', enName: 'Essentials & System' },
+      { id: 'dev', name: 'البرمجة والتطوير', enName: 'Programming & Dev' },
+      { id: 'network', name: 'الشبكات والاتصال', enName: 'Networking & Remote' },
+      { id: 'media', name: 'الوسائط والتحميل', enName: 'Media & Downloads' },
+      { id: 'security', name: 'الأمن والفحص المصرّح', enName: 'Security & Auditing' },
+      { id: 'automation', name: 'الأتمتة والإنتاجية', enName: 'Automation & Productivity' },
+      { id: 'fun', name: 'التخصيص والمظهر', enName: 'Customization & Fun' },
+    ];
+
+    const METHOD_LABELS = {
+      pkg: 'pkg',
+      git: 'git',
+      pip: 'pip',
+      go: 'go',
+      npm: 'npm',
+      gem: 'gem',
+      builtin: 'مدمج',
+    };
+
+    const TOOLS = [
+      // === Essentials & System ===
+      {
+        id: 'update',
+        name: 'Termux Update & Upgrade',
+        arName: 'تحديث الحزم والنظام',
+        category: 'essentials',
+        method: 'builtin',
+        pkgName: '',
+        description: 'تحديث قائمة المستودعات وترقية جميع الحزم المثبتة إلى أحدث نسخة مستقرة.',
+        enDescription: 'Update package lists and upgrade all installed Termux packages.',
+        install: 'pkg update -y && pkg upgrade -y',
+        usage: 'pkg list-upgradable',
+        tags: ['تحديث', 'ترقية', 'اساسي', 'النظام', 'update', 'upgrade', 'pkg', 'apt', 'بداية'],
+        prereq: ''
+      },
+      {
+        id: 'setup-storage',
+        name: 'termux-setup-storage',
+        arName: 'ربط مساحة التخزين',
+        category: 'essentials',
+        method: 'builtin',
+        pkgName: '',
+        description: 'منح Termux صلاحية الوصول إلى ملفات الهاتف (التنزيلات، الصور، الذاكرة الداخلية).',
+        enDescription: 'Grant Termux access to Android shared storage.',
+        install: 'termux-setup-storage',
+        usage: 'ls ~/storage/shared/Download',
+        tags: ['تخزين', 'ملفات', 'صلاحية', 'ذاكرة', 'storage', 'sdcard', 'download', 'files'],
+        prereq: ''
+      },
+      {
+        id: 'termux-api',
+        name: 'Termux-API',
+        arName: 'التحكم في خصائص الهاتف',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'termux-api',
+        description: 'التحكم في البطارية، الكاميرا، الإشعارات، الاهتزاز، الموقع، والرسائل من التيرمينال.',
+        enDescription: 'Access Android device features like battery, camera, notifications, and SMS.',
+        install: 'pkg install -y termux-api',
+        usage: 'termux-battery-status',
+        repo: 'https://github.com/termux/termux-api',
+        tags: ['هاتف', 'بطارية', 'كاميرا', 'اشعارات', 'رسائل', 'android', 'api', 'battery', 'camera', 'sms', 'toast'],
+        prereq: 'يتطلب تثبيت تطبيق Termux:API المرافق من F-Droid'
+      },
+      {
+        id: 'proot-distro',
+        name: 'proot-distro',
+        arName: 'تشغيل توزيعات لينكس',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'proot-distro',
+        description: 'تثبيت وتشغيل توزيعات لينكس كاملة مثل Ubuntu و Debian و Alpine و Arch داخل Termux بدون روت.',
+        enDescription: 'Install and run Linux distributions (Ubuntu, Debian, Alpine) inside Termux without root.',
+        install: 'pkg install -y proot-distro',
+        usage: 'proot-distro list && proot-distro install ubuntu',
+        repo: 'https://github.com/termux/proot-distro',
+        tags: ['لينكس', 'اوبونتو', 'ديبيان', 'كالي', 'بدون روت', 'ubuntu', 'debian', 'alpine', 'linux', 'proot', 'kali'],
+        prereq: ''
+      },
+      {
+        id: 'tur-repo',
+        name: 'TUR Repo',
+        arName: 'مستودع مجتمع Termux',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'tur-repo',
+        description: 'إضافة مستودع Termux User Repository للوصول إلى مئات الحزم والأدوات الإضافية.',
+        enDescription: 'Enable Termux User Repository for extra community packages.',
+        install: 'pkg install -y tur-repo',
+        usage: 'pkg update',
+        repo: 'https://github.com/termux-user-repository/tur',
+        tags: ['مستودع', 'حزم', 'اضافي', 'repo', 'repository', 'tur', 'packages'],
+        prereq: ''
+      },
+      {
+        id: 'x11-repo',
+        name: 'X11 Repo',
+        arName: 'مستودع الواجهة الرسومية',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'x11-repo',
+        description: 'تفعيل مستودع البرامج ذات الواجهة الرسومية (GUI) وسطح المكتب داخل Termux.',
+        enDescription: 'Enable GUI / X11 applications repository in Termux.',
+        install: 'pkg install -y x11-repo',
+        usage: 'pkg search xfce',
+        tags: ['واجهة', 'رسومية', 'سطح مكتب', 'gui', 'x11', 'xfce', 'desktop', 'vnc'],
+        prereq: ''
+      },
+      {
+        id: 'root-repo',
+        name: 'Root Repo',
+        arName: 'مستودع أدوات الروت',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'root-repo',
+        description: 'تفعيل المستودع الخاص بالأدوات التي تتطلب صلاحيات الروت على الهاتف.',
+        enDescription: 'Enable repository containing packages that require root access.',
+        install: 'pkg install -y root-repo',
+        usage: 'pkg update',
+        tags: ['روت', 'مستودع', 'root', 'su', 'sudo', 'repo'],
+        prereq: 'بعض الحزم داخله تحتاج هاتف به Root'
+      },
+      {
+        id: 'tsu',
+        name: 'tsu',
+        arName: 'بديل sudo للروت',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'tsu',
+        description: 'غلاف su مخصص لـ Termux لتشغيل الأوامر بصلاحيات الروت مع الحفاظ على متغيرات البيئة.',
+        enDescription: 'A su wrapper for Termux preserving environment variables.',
+        install: 'pkg install -y tsu',
+        usage: 'tsu',
+        tags: ['روت', 'سودو', 'صلاحيات', 'root', 'sudo', 'su'],
+        prereq: 'يتطلب هاتف به Root'
+      },
+      {
+        id: 'tmux',
+        name: 'tmux',
+        arName: 'تقسيم الشاشة وجلسات متعددة',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'tmux',
+        description: 'فتح عدة نوافذ وجلسات طرفية في شاشة واحدة وإبقاء الأوامر تعمل في الخلفية.',
+        enDescription: 'Terminal multiplexer for split panes and persistent sessions.',
+        install: 'pkg install -y tmux',
+        usage: 'tmux new -s boyka',
+        tags: ['تقسيم', 'شاشة', 'جلسات', 'خلفية', 'نوافذ', 'multiplexer', 'session', 'split'],
+        prereq: ''
+      },
+      {
+        id: 'htop',
+        name: 'htop',
+        arName: 'مراقبة المعالج والرام',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'htop',
+        description: 'عارض تفاعلي ملون لمتابعة استهلاك المعالج، الذاكرة، والعمليات الجارية.',
+        enDescription: 'Interactive process viewer and resource monitor.',
+        install: 'pkg install -y htop',
+        usage: 'htop',
+        tags: ['مراقبة', 'رام', 'معالج', 'عمليات', 'اداء', 'cpu', 'ram', 'memory', 'process', 'top'],
+        prereq: ''
+      },
+      {
+        id: 'fastfetch',
+        name: 'Fastfetch',
+        arName: 'عرض مواصفات الجهاز',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'fastfetch',
+        description: 'أداة سريعة جدًا لعرض معلومات النظام والهاتف بجانب شعار ASCII أنيق.',
+        enDescription: 'Fast system information fetcher (modern alternative to neofetch).',
+        install: 'pkg install -y fastfetch',
+        usage: 'fastfetch',
+        repo: 'https://github.com/fastfetch-cli/fastfetch',
+        tags: ['مواصفات', 'معلومات', 'جهاز', 'شعار', 'neofetch', 'system', 'info', 'specs'],
+        prereq: ''
+      },
+      {
+        id: 'ranger',
+        name: 'Ranger',
+        arName: 'مدير ملفات تفاعلي',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'ranger',
+        description: 'تصفح الملفات والمجلدات ومعاينتها داخل التيرمينال بسرعة باستخدام اختصارات Vim.',
+        enDescription: 'Console file manager with VI key bindings and previews.',
+        install: 'pkg install -y ranger',
+        usage: 'ranger',
+        tags: ['ملفات', 'مدير', 'تصفح', 'مجلدات', 'file manager', 'explorer', 'browse'],
+        prereq: ''
+      },
+      {
+        id: 'mc',
+        name: 'Midnight Commander (mc)',
+        arName: 'مدير ملفات بلوحتين',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'mc',
+        description: 'مدير ملفات كلاسيكي بلوحتين لسهولة نقل ونسخ الملفات بين المجلدات.',
+        enDescription: 'Visual dual-pane file manager for the terminal.',
+        install: 'pkg install -y mc',
+        usage: 'mc',
+        tags: ['ملفات', 'نسخ', 'نقل', 'مدير', 'dual pane', 'file manager'],
+        prereq: ''
+      },
+      {
+        id: 'tree',
+        name: 'tree',
+        arName: 'عرض المجلدات كشجرة',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'tree',
+        description: 'عرض هيكل المجلدات والملفات المتداخلة على شكل شجرة واضحة.',
+        enDescription: 'Display directory structure in a tree-like format.',
+        install: 'pkg install -y tree',
+        usage: 'tree -L 2',
+        tags: ['شجرة', 'مجلدات', 'هيكل', 'ملفات', 'directory', 'folders', 'structure'],
+        prereq: ''
+      },
+      {
+        id: 'zip-unzip',
+        name: 'zip & unzip',
+        arName: 'ضغط وفك ضغط ZIP',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'zip unzip',
+        description: 'إنشاء وفك ملفات الأرشيف المضغوطة بصيغة ZIP بسهولة.',
+        enDescription: 'Compress and extract ZIP archive files.',
+        install: 'pkg install -y zip unzip',
+        usage: 'unzip file.zip -d output/',
+        tags: ['ضغط', 'فك ضغط', 'ارشفة', 'ملفات', 'compress', 'extract', 'archive', 'zip', 'unzip'],
+        prereq: ''
+      },
+      {
+        id: 'p7zip',
+        name: 'p7zip (7z)',
+        arName: 'ضغط وفك ضغط 7z و RAR',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'p7zip',
+        description: 'أداة قوية لضغط الملفات وفك ضغط صيغ 7z و tar وغيرها بنسبة ضغط عالية.',
+        enDescription: 'High compression ratio archiver supporting 7z and more.',
+        install: 'pkg install -y p7zip',
+        usage: '7z x archive.7z',
+        tags: ['ضغط', 'فك ضغط', '7zip', 'archive', 'compress', 'extract', 'rar'],
+        prereq: ''
+      },
+      {
+        id: 'nano',
+        name: 'GNU nano',
+        arName: 'محرر نصوص سهل',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'nano',
+        description: 'أشهر وأسهل محرر نصوص للمبتدئين لتعديل الملفات والسكربتات مباشرة.',
+        enDescription: 'Simple, beginner-friendly terminal text editor.',
+        install: 'pkg install -y nano',
+        usage: 'nano script.sh',
+        tags: ['محرر', 'نصوص', 'تعديل', 'كود', 'editor', 'text', 'edit'],
+        prereq: ''
+      },
+      {
+        id: 'neovim',
+        name: 'Neovim',
+        arName: 'محرر نصوص احترافي',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'neovim',
+        description: 'النسخة الحديثة والقابلة للتخصيص من Vim، ممتازة لكتابة الأكواد مع الإضافات.',
+        enDescription: 'Modern, extensible Vim-based text editor for developers.',
+        install: 'pkg install -y neovim',
+        usage: 'nvim main.py',
+        repo: 'https://github.com/neovim/neovim',
+        tags: ['محرر', 'برمجة', 'كود', 'vim', 'nvim', 'editor', 'ide'],
+        prereq: ''
+      },
+      {
+        id: 'vim',
+        name: 'Vim',
+        arName: 'محرر Vim الكلاسيكي',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'vim',
+        description: 'محرر نصوص قوي وسريع مدمج في عالم لينكس مع اختصارات احترافية.',
+        enDescription: 'Classic highly configurable terminal text editor.',
+        install: 'pkg install -y vim',
+        usage: 'vim file.txt',
+        tags: ['محرر', 'نصوص', 'فيم', 'editor', 'text'],
+        prereq: ''
+      },
+      {
+        id: 'zsh',
+        name: 'Zsh',
+        arName: 'شيل متطور وقابل للتخصيص',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'zsh',
+        description: 'بديل متقدم لـ Bash يدعم السمات، الإكمال التلقائي الذكي، وإضافات Oh My Zsh.',
+        enDescription: 'Powerful shell with advanced completion and themes.',
+        install: 'pkg install -y zsh',
+        usage: 'chsh -s zsh',
+        tags: ['شيل', 'تخصيص', 'ثيم', 'اوامر', 'shell', 'bash', 'oh-my-zsh', 'theme'],
+        prereq: ''
+      },
+      {
+        id: 'fish',
+        name: 'Fish Shell',
+        arName: 'شيل ذكي بالإكمال التلقائي',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'fish',
+        description: 'واجهة أوامر سهلة تمنحك ألوانًا واضحة واقتراحات تلقائية فورية أثناء الكتابة.',
+        enDescription: 'Friendly interactive shell with smart autosuggestions.',
+        install: 'pkg install -y fish',
+        usage: 'fish',
+        tags: ['شيل', 'اكمال', 'اقتراحات', 'الوان', 'shell', 'autosuggest'],
+        prereq: ''
+      },
+      {
+        id: 'fzf',
+        name: 'fzf',
+        arName: 'بحث ضبابي سريع',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'fzf',
+        description: 'أداة بحث تفاعلية فائقة السرعة للبحث في الملفات والأوامر السابقة.',
+        enDescription: 'Command-line fuzzy finder for files and command history.',
+        install: 'pkg install -y fzf',
+        usage: 'fzf',
+        repo: 'https://github.com/junegunn/fzf',
+        tags: ['بحث', 'ملفات', 'سريع', 'fuzzy', 'search', 'finder', 'history'],
+        prereq: ''
+      },
+      {
+        id: 'ripgrep',
+        name: 'ripgrep (rg)',
+        arName: 'بحث فائق داخل النصوص',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'ripgrep',
+        description: 'أسرع أداة للبحث عن كلمات أو أكواد داخل مئات الملفات دفعة واحدة.',
+        enDescription: 'Ultra-fast line-oriented text search tool across directories.',
+        install: 'pkg install -y ripgrep',
+        usage: 'rg "TODO" .',
+        repo: 'https://github.com/BurntSushi/ripgrep',
+        tags: ['بحث', 'نصوص', 'كود', 'grep', 'search', 'text', 'rg'],
+        prereq: ''
+      },
+      {
+        id: 'fd',
+        name: 'fd',
+        arName: 'بديل سريع لأمر find',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'fd',
+        description: 'أداة بسيطة وسريعة وملونة للبحث عن أسماء الملفات والمجلدات.',
+        enDescription: 'Simple, fast and user-friendly alternative to find.',
+        install: 'pkg install -y fd',
+        usage: 'fd ".py$"',
+        tags: ['بحث', 'ملفات', 'find', 'search', 'files'],
+        prereq: ''
+      },
+      {
+        id: 'bat',
+        name: 'bat',
+        arName: 'عرض الملفات بتلوين الكود',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'bat',
+        description: 'بديل حديث لأمر cat يعرض الملفات بأرقام الأسطر وتلوين الصياغة البرمجية.',
+        enDescription: 'Modern cat clone with syntax highlighting and line numbers.',
+        install: 'pkg install -y bat',
+        usage: 'bat app.py',
+        tags: ['عرض', 'قراءة', 'ملفات', 'تلوين', 'cat', 'syntax', 'view'],
+        prereq: ''
+      },
+      {
+        id: 'eza',
+        name: 'eza',
+        arName: 'بديل حديث لأمر ls',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'eza',
+        description: 'يعرض محتويات المجلدات بألوان منظمة وأيقونات وعرض شجري وحالة Git.',
+        enDescription: 'Modern replacement for ls with icons, colors, and tree view.',
+        install: 'pkg install -y eza',
+        usage: 'eza -la --icons',
+        tags: ['مجلدات', 'قائمة', 'ملفات', 'الوان', 'ls', 'exa', 'icons'],
+        prereq: ''
+      },
+      {
+        id: 'zoxide',
+        name: 'zoxide',
+        arName: 'تنقل ذكي بين المجلدات',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'zoxide',
+        description: 'بديل ذكي لأمر cd يتعلم المجلدات التي تزورها كثيرًا للقفز إليها بسرعة.',
+        enDescription: 'Smarter cd command that remembers your frequent directories.',
+        install: 'pkg install -y zoxide',
+        usage: 'z projects',
+        tags: ['تنقل', 'مجلدات', 'cd', 'navigation', 'jump'],
+        prereq: ''
+      },
+      {
+        id: 'jq',
+        name: 'jq',
+        arName: 'معالجة وتنسيق JSON',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'jq',
+        description: 'تصفية وتنسيق واستخراج البيانات من ملفات ومخرجات JSON بسهولة.',
+        enDescription: 'Lightweight and flexible command-line JSON processor.',
+        install: 'pkg install -y jq',
+        usage: 'curl -s https://api.github.com/zen | jq -R',
+        tags: ['بيانات', 'جيسون', 'api', 'json', 'parse', 'format'],
+        prereq: ''
+      },
+      {
+        id: 'starship',
+        name: 'Starship',
+        arName: 'شريط أوامر أنيق وسريع',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'starship',
+        description: 'محث أوامر سريع جدًا يعرض حالة Git، لغة البرمجة، ووقت التشغيل بشكل مرتب.',
+        enDescription: 'Fast, customizable cross-shell prompt with Git & runtime info.',
+        install: 'pkg install -y starship',
+        usage: 'echo \'eval "$(starship init bash)"\' >> ~/.bashrc',
+        repo: 'https://starship.rs',
+        tags: ['مظهر', 'ثيم', 'شريط', 'تخصيص', 'prompt', 'theme', 'shell'],
+        prereq: ''
+      },
+
+      // === Programming & Development ===
+      {
+        id: 'python',
+        name: 'Python 3',
+        arName: 'لغة بايثون',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'python',
+        description: 'أشهر لغة برمجة لكتابة السكربتات، الأتمتة، تحليل البيانات، وتشغيل أدوات Termux.',
+        enDescription: 'Python programming language interpreter and standard library.',
+        install: 'pkg install -y python',
+        usage: 'python --version',
+        tags: ['بايثون', 'برمجة', 'سكربت', 'لغة', 'بيثون', 'python', 'py', 'script', 'coding'],
+        prereq: ''
+      },
+      {
+        id: 'python-pip',
+        name: 'Python pip',
+        arName: 'مدير مكتبات بايثون',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'python-pip',
+        description: 'تثبيت وتحديث وإدارة مكتبات بايثون الخارجية مثل requests و flask.',
+        enDescription: 'Package installer for Python libraries and modules.',
+        install: 'pkg install -y python-pip',
+        usage: 'pip install requests',
+        tags: ['بايثون', 'مكتبات', 'باكج', 'pip', 'python', 'packages'],
+        prereq: 'يُفضّل تثبيت python معه'
+      },
+      {
+        id: 'nodejs',
+        name: 'Node.js',
+        arName: 'بيئة جافاسكربت و npm',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'nodejs',
+        description: 'تشغيل JavaScript على الهاتف، بناء البوتات، المواقع، وتثبيت حزم npm.',
+        enDescription: 'JavaScript runtime environment with npm package manager.',
+        install: 'pkg install -y nodejs',
+        usage: 'node -v && npm -v',
+        tags: ['نود', 'جافاسكربت', 'بوت', 'موقع', 'node', 'nodejs', 'javascript', 'js', 'npm'],
+        prereq: ''
+      },
+      {
+        id: 'nodejs-lts',
+        name: 'Node.js LTS',
+        arName: 'نسخة Node.js المستقرة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'nodejs-lts',
+        description: 'إصدار الدعم طويل المدى من Node.js للاستقرار والتوافق مع معظم المكتبات.',
+        enDescription: 'Long-Term Support release of Node.js runtime.',
+        install: 'pkg install -y nodejs-lts',
+        usage: 'node -v',
+        tags: ['نود', 'مستقر', 'جافاسكربت', 'nodejs', 'lts', 'npm', 'js'],
+        prereq: ''
+      },
+      {
+        id: 'git',
+        name: 'Git',
+        arName: 'إدارة المشاريع واستنساخ GitHub',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'git',
+        description: 'أداة أساسية لاستنساخ أدوات GitHub ومتابعة نسخ المشاريع البرمجية.',
+        enDescription: 'Distributed version control system for cloning and managing repos.',
+        install: 'pkg install -y git',
+        usage: 'git clone https://github.com/user/repo.git',
+        tags: ['جيت', 'جيتهاب', 'استنساخ', 'مشاريع', 'git', 'github', 'clone', 'repo'],
+        prereq: ''
+      },
+      {
+        id: 'gh',
+        name: 'GitHub CLI (gh)',
+        arName: 'التحكم في GitHub من التيرمينال',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'gh',
+        description: 'إنشاء المستودعات، إدارة Pull Requests، والقضايا مباشرة من سطر الأوامر.',
+        enDescription: 'Official GitHub command-line tool.',
+        install: 'pkg install -y gh',
+        usage: 'gh auth login',
+        repo: 'https://cli.github.com',
+        tags: ['جيتهاب', 'اوامر', 'github', 'cli', 'pr', 'issues'],
+        prereq: ''
+      },
+      {
+        id: 'php',
+        name: 'PHP',
+        arName: 'لغة PHP وخادم محلي',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'php',
+        description: 'تشغيل سكربتات PHP وإنشاء سيرفر محلي سريع لاختبار صفحات الويب.',
+        enDescription: 'PHP scripting language with built-in local dev server.',
+        install: 'pkg install -y php',
+        usage: 'php -S 127.0.0.1:8080',
+        tags: ['بي اتش بي', 'سيرفر', 'ويب', 'موقع', 'php', 'server', 'web', 'localhost'],
+        prereq: ''
+      },
+      {
+        id: 'clang',
+        name: 'Clang (C / C++)',
+        arName: 'مترجم لغات C و C++',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'clang',
+        description: 'تجميع وبناء برامج وأدوات مكتوبة بلغات C و C++ وضروري لبعض حزم pip/npm.',
+        enDescription: 'C/C++ compiler toolchain for building native code.',
+        install: 'pkg install -y clang',
+        usage: 'clang main.c -o app && ./app',
+        tags: ['مترجم', 'سي', 'بلس بلس', 'بناء', 'c', 'cpp', 'c++', 'gcc', 'compiler', 'build'],
+        prereq: ''
+      },
+      {
+        id: 'golang',
+        name: 'Go (Golang)',
+        arName: 'لغة Go للأدوات السريعة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'golang',
+        description: 'لغة Go لبناء وتشغيل أدوات الشبكات والطرفية عالية الأداء.',
+        enDescription: 'Go programming language compiler and toolchain.',
+        install: 'pkg install -y golang',
+        usage: 'go version',
+        tags: ['جو', 'جولانج', 'برمجة', 'go', 'golang', 'compiler'],
+        prereq: ''
+      },
+      {
+        id: 'rust',
+        name: 'Rust (rustc & cargo)',
+        arName: 'لغة Rust السريعة والآمنة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'rust',
+        description: 'لغة برمجة حديثة لبناء تطبيقات وأدوات سطر أوامر فائقة السرعة.',
+        enDescription: 'Rust compiler and Cargo package manager.',
+        install: 'pkg install -y rust',
+        usage: 'rustc --version && cargo --version',
+        tags: ['راست', 'برمجة', 'سريع', 'rust', 'cargo', 'rustc'],
+        prereq: 'تحتاج مساحة تخزين إضافية للتثبيت'
+      },
+      {
+        id: 'openjdk',
+        name: 'OpenJDK 17',
+        arName: 'بيئة لغة Java',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'openjdk-17',
+        description: 'تشغيل وبناء برامج Java وأدوات Jar داخل Termux.',
+        enDescription: 'Java Development Kit (OpenJDK 17).',
+        install: 'pkg install -y openjdk-17',
+        usage: 'java -version',
+        tags: ['جافا', 'برمجة', 'jar', 'java', 'jdk', 'openjdk'],
+        prereq: ''
+      },
+      {
+        id: 'ruby',
+        name: 'Ruby',
+        arName: 'لغة Ruby و gem',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'ruby',
+        description: 'تشغيل سكربتات Ruby وأدوات gem مثل lolcat وغيرها.',
+        enDescription: 'Ruby programming language and RubyGems manager.',
+        install: 'pkg install -y ruby',
+        usage: 'ruby -v',
+        tags: ['روبي', 'برمجة', 'جيم', 'ruby', 'gem', 'lolcat'],
+        prereq: ''
+      },
+      {
+        id: 'perl',
+        name: 'Perl',
+        arName: 'لغة Perl لمعالجة النصوص',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'perl',
+        description: 'لغة سكربتات قوية مطلوبة لبعض الأدوات الكلاسيكية ومعالجة النصوص.',
+        enDescription: 'Perl interpreter for text processing and legacy scripts.',
+        install: 'pkg install -y perl',
+        usage: 'perl -v',
+        tags: ['بيرل', 'سكربت', 'نصوص', 'perl', 'script'],
+        prereq: ''
+      },
+      {
+        id: 'lua54',
+        name: 'Lua 5.4',
+        arName: 'لغة Lua الخفيفة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'lua54',
+        description: 'لغة برمجة سريعة وخفيفة تُستخدم في الألعاب وإضافات Neovim.',
+        enDescription: 'Lightweight, embeddable scripting language.',
+        install: 'pkg install -y lua54',
+        usage: 'lua54 -v',
+        tags: ['لوا', 'برمجة', 'العاب', 'lua', 'neovim'],
+        prereq: ''
+      },
+      {
+        id: 'make-cmake',
+        name: 'Make & CMake',
+        arName: 'أدوات بناء المشاريع',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'make cmake',
+        description: 'أتمتة تجميع وبناء المشاريع البرمجية الكبيرة من الكود المصدري.',
+        enDescription: 'Build automation tools for C/C++ and native projects.',
+        install: 'pkg install -y make cmake',
+        usage: 'cmake --version',
+        tags: ['بناء', 'تجميع', 'كود', 'make', 'cmake', 'build', 'compile'],
+        prereq: ''
+      },
+      {
+        id: 'sqlite',
+        name: 'SQLite',
+        arName: 'قاعدة بيانات محلية خفيفة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'sqlite',
+        description: 'إنشاء وإدارة قواعد بيانات SQL داخل ملف واحد بدون الحاجة لسيرفر.',
+        enDescription: 'Embedded serverless SQL database engine.',
+        install: 'pkg install -y sqlite',
+        usage: 'sqlite3 mydb.sqlite',
+        tags: ['قاعدة بيانات', 'داتابيز', 'sql', 'sqlite', 'database', 'db'],
+        prereq: ''
+      },
+      {
+        id: 'mariadb',
+        name: 'MariaDB (MySQL)',
+        arName: 'خادم قواعد بيانات MySQL',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'mariadb',
+        description: 'تشغيل قاعدة بيانات متوافقة مع MySQL لتطوير تطبيقات PHP والمواقع.',
+        enDescription: 'MySQL-compatible relational database server.',
+        install: 'pkg install -y mariadb',
+        usage: 'mariadbd-safe &',
+        tags: ['قاعدة بيانات', 'ماي اس كيو ال', 'سيرفر', 'mysql', 'mariadb', 'database', 'sql'],
+        prereq: ''
+      },
+      {
+        id: 'postgresql',
+        name: 'PostgreSQL',
+        arName: 'قاعدة بيانات متقدمة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'postgresql',
+        description: 'نظام إدارة قواعد بيانات علائقية قوي وموثوق للمشاريع الاحترافية.',
+        enDescription: 'Advanced open-source relational database system.',
+        install: 'pkg install -y postgresql',
+        usage: 'initdb $PREFIX/var/lib/postgresql',
+        tags: ['قاعدة بيانات', 'بوستجرس', 'postgres', 'postgresql', 'sql', 'db'],
+        prereq: ''
+      },
+      {
+        id: 'redis',
+        name: 'Redis',
+        arName: 'قاعدة بيانات في الذاكرة',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'redis',
+        description: 'مخزن بيانات سريع جدًا للتخزين المؤقت (Cache) والطوابير.',
+        enDescription: 'In-memory key-value data store and cache.',
+        install: 'pkg install -y redis',
+        usage: 'redis-server --daemonize yes',
+        tags: ['كاش', 'قاعدة بيانات', 'سريع', 'redis', 'cache', 'db'],
+        prereq: ''
+      },
+      {
+        id: 'lazygit',
+        name: 'Lazygit',
+        arName: 'واجهة تفاعلية لـ Git',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'lazygit',
+        description: 'إدارة الفروع والتعديلات والرفع إلى GitHub من واجهة طرفية سهلة جدًا.',
+        enDescription: 'Simple terminal UI for Git commands.',
+        install: 'pkg install -y lazygit',
+        usage: 'lazygit',
+        repo: 'https://github.com/jesseduffield/lazygit',
+        tags: ['جيت', 'واجهة', 'جيتهاب', 'git', 'tui', 'github'],
+        prereq: ''
+      },
+      {
+        id: 'code-server',
+        name: 'code-server (VS Code)',
+        arName: 'تشغيل VS Code في المتصفح',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: '',
+        description: 'استخدام محرر Visual Studio Code كامل داخل متصفح هاتفك أو تابلتك.',
+        enDescription: 'Run VS Code in the browser powered by your Termux environment.',
+        install: 'pkg install -y tur-repo && pkg install -y code-server',
+        usage: 'code-server --auth none',
+        repo: 'https://github.com/coder/code-server',
+        tags: ['في اس كود', 'محرر', 'برمجة', 'متصفح', 'vscode', 'code', 'ide', 'editor'],
+        prereq: 'يحتاج تفعيل tur-repo'
+      },
+      {
+        id: 'nginx',
+        name: 'Nginx',
+        arName: 'خادم ويب سريع',
+        category: 'dev',
+        method: 'pkg',
+        pkgName: 'nginx',
+        description: 'خادم ويب وReverse Proxy سريع لتشغيل واختبار مواقعك محليًا.',
+        enDescription: 'High-performance HTTP server and reverse proxy.',
+        install: 'pkg install -y nginx',
+        usage: 'nginx',
+        tags: ['سيرفر', 'ويب', 'موقع', 'استضافة', 'nginx', 'http', 'server', 'proxy'],
+        prereq: ''
+      },
+
+      // === Networking & Remote ===
+      {
+        id: 'curl',
+        name: 'cURL',
+        arName: 'التواصل مع الروابط و APIs',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'curl',
+        description: 'جلب محتوى الروابط، إرسال طلبات HTTP، وتحميل الملفات والسكربتات.',
+        enDescription: 'Transfer data with URLs and test HTTP APIs.',
+        install: 'pkg install -y curl',
+        usage: 'curl -I https://example.com',
+        tags: ['رابط', 'تحميل', 'شبكة', 'api', 'http', 'curl', 'request', 'download'],
+        prereq: ''
+      },
+      {
+        id: 'wget',
+        name: 'Wget',
+        arName: 'تحميل الملفات من الروابط',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'wget',
+        description: 'تنزيل الملفات مع دعم استكمال التحميل عند انقطاع الإنترنت.',
+        enDescription: 'Non-interactive network file downloader with resume support.',
+        install: 'pkg install -y wget',
+        usage: 'wget -c https://example.com/file.zip',
+        tags: ['تحميل', 'تنزيل', 'رابط', 'ملفات', 'wget', 'download', 'url'],
+        prereq: ''
+      },
+      {
+        id: 'openssh',
+        name: 'OpenSSH',
+        arName: 'الاتصال الآمن SSH',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'openssh',
+        description: 'الاتصال بالسيرفرات البعيدة أو الوصول إلى هاتفك من الكمبيوتر بأمان عبر SSH و SFTP.',
+        enDescription: 'Secure remote login (SSH) and file transfer (SCP/SFTP).',
+        install: 'pkg install -y openssh',
+        usage: 'ssh user@host -p 22',
+        tags: ['اتصال', 'سيرفر', 'ريموت', 'ssh', 'sftp', 'scp', 'remote', 'server', 'sshd'],
+        prereq: ''
+      },
+      {
+        id: 'nmap',
+        name: 'Nmap',
+        arName: 'فحص الشبكات والمنافذ',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'nmap',
+        description: 'أشهر أداة لاكتشاف الأجهزة المتصلة بشبكتك وفحص المنافذ والخدمات المفتوحة (للاستخدام المصرّح به).',
+        enDescription: 'Network discovery and port/service auditing tool.',
+        install: 'pkg install -y nmap',
+        usage: 'nmap -sV 127.0.0.1',
+        repo: 'https://nmap.org',
+        tags: ['فحص', 'شبكة', 'منافذ', 'بورت', 'اجهزة', 'واي فاي', 'nmap', 'scan', 'port', 'network', 'wifi', 'ip'],
+        prereq: 'للفحص التعليمي وعلى شبكاتك المصرّح بها فقط'
+      },
+      {
+        id: 'netcat',
+        name: 'Netcat (nc)',
+        arName: 'أداة الشبكة المتعددة',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'netcat-openbsd',
+        description: 'قراءة وكتابة البيانات عبر اتصالات TCP و UDP واختبار استجابة المنافذ.',
+        enDescription: 'Versatile TCP/UDP networking utility for diagnostics and testing.',
+        install: 'pkg install -y netcat-openbsd',
+        usage: 'nc -zv example.com 443',
+        tags: ['شبكة', 'منافذ', 'بورت', 'اختبار', 'netcat', 'nc', 'tcp', 'udp', 'port'],
+        prereq: ''
+      },
+      {
+        id: 'iputils',
+        name: 'Ping & Traceroute',
+        arName: 'قياس الاستجابة وتتبع المسار',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'iputils traceroute',
+        description: 'فحص سرعة استجابة السيرفرات وتتبع مسار الاتصال بين جهازك والهدف.',
+        enDescription: 'Check reachability (ping) and network hop paths (traceroute).',
+        install: 'pkg install -y iputils traceroute',
+        usage: 'ping -c 4 1.1.1.1',
+        tags: ['بينج', 'مسار', 'شبكة', 'انترنت', 'ping', 'traceroute', 'ip', 'latency'],
+        prereq: ''
+      },
+      {
+        id: 'whois',
+        name: 'Whois',
+        arName: 'معلومات النطاقات (Domains)',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'whois',
+        description: 'الاستعلام عن معلومات تسجيل أسماء النطاقات وتاريخ انتهائها ومزود DNS.',
+        enDescription: 'Query domain registration records and ownership info.',
+        install: 'pkg install -y whois',
+        usage: 'whois example.com',
+        tags: ['دومين', 'نطاق', 'موقع', 'معلومات', 'whois', 'domain', 'info', 'osint'],
+        prereq: ''
+      },
+      {
+        id: 'dnsutils',
+        name: 'DNSUtils (dig & nslookup)',
+        arName: 'فحص سجلات DNS',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'dnsutils',
+        description: 'التحقق من سجلات DNS مثل A و MX و TXT و NS لأي نطاق.',
+        enDescription: 'DNS lookup tools including dig and nslookup.',
+        install: 'pkg install -y dnsutils',
+        usage: 'dig example.com +short',
+        tags: ['دي ان اس', 'دومين', 'اي بي', 'dns', 'dig', 'nslookup', 'domain', 'ip'],
+        prereq: ''
+      },
+      {
+        id: 'mtr',
+        name: 'mtr',
+        arName: 'مراقبة جودة مسار الشبكة',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'mtr',
+        description: 'يجمع بين ping و traceroute في أداة واحدة لاكتشاف فقدان الحزم والتأخير.',
+        enDescription: 'Combines ping and traceroute to diagnose packet loss.',
+        install: 'pkg install -y mtr',
+        usage: 'mtr -rw 1.1.1.1',
+        tags: ['شبكة', 'بينج', 'انترنت', 'تقطع', 'mtr', 'ping', 'traceroute', 'loss'],
+        prereq: ''
+      },
+      {
+        id: 'iperf3',
+        name: 'iperf3',
+        arName: 'قياس سرعة الشبكة المحلية',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'iperf3',
+        description: 'اختبار أقصى سرعة نقل بيانات بين جهازين على نفس الشبكة.',
+        enDescription: 'Measure maximum TCP/UDP bandwidth between two hosts.',
+        install: 'pkg install -y iperf3',
+        usage: 'iperf3 -c 192.168.1.10',
+        tags: ['سرعة', 'شبكة', 'واي فاي', 'قياس', 'bandwidth', 'speed', 'iperf', 'lan'],
+        prereq: ''
+      },
+      {
+        id: 'speedtest-go',
+        name: 'speedtest-go',
+        arName: 'قياس سرعة الإنترنت',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'speedtest-go',
+        description: 'اختبار سرعة التحميل والرفع والبينج للإنترنت من داخل التيرمينال مباشرة.',
+        enDescription: 'Fast command-line internet speed test written in Go.',
+        install: 'pkg install -y speedtest-go',
+        usage: 'speedtest-go',
+        tags: ['سرعة', 'نت', 'انترنت', 'بينج', 'قياس', 'speed', 'speedtest', 'internet'],
+        prereq: ''
+      },
+      {
+        id: 'tshark',
+        name: 'TShark (Wireshark CLI)',
+        arName: 'تحليل حزم الشبكة',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'tshark',
+        description: 'النسخة الطرفية من Wireshark لتحليل ملفات pcap وفحص حركة الشبكة.',
+        enDescription: 'Terminal-based network protocol analyzer (CLI Wireshark).',
+        install: 'pkg install -y tshark',
+        usage: 'tshark -r capture.pcap -c 20',
+        tags: ['تحليل', 'حزم', 'شبكة', 'وايرشارك', 'wireshark', 'tshark', 'pcap', 'packets'],
+        prereq: 'الالتقاط المباشر من الواجهات قد يتطلب Root'
+      },
+      {
+        id: 'cloudflared',
+        name: 'Cloudflared Tunnel',
+        arName: 'مشاركة السيرفر المحلي برابط عام',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'cloudflared',
+        description: 'إنشاء نفق Cloudflare آمن ومجاني لإتاحة موقعك أو سيرفرك المحلي عبر الإنترنت.',
+        enDescription: 'Expose local services securely over HTTPS via Cloudflare Tunnels.',
+        install: 'pkg install -y cloudflared',
+        usage: 'cloudflared tunnel --url http://localhost:8080',
+        repo: 'https://github.com/cloudflare/cloudflared',
+        tags: ['نفق', 'كلاودفلير', 'بورت', 'سيرفر', 'نشر', 'tunnel', 'cloudflare', 'ngrok', 'localhost', 'port forward'],
+        prereq: ''
+      },
+      {
+        id: 'wireguard',
+        name: 'WireGuard Tools',
+        arName: 'أدوات VPN حديثة وسريعة',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'wireguard-tools',
+        description: 'توليد مفاتيح وإعدادات بروتوكول VPN السريع والآمن WireGuard.',
+        enDescription: 'Key generation and management tools for WireGuard VPN.',
+        install: 'pkg install -y wireguard-tools',
+        usage: 'wg genkey',
+        tags: ['في بي ان', 'خصوصية', 'مفاتيح', 'vpn', 'wireguard', 'wg', 'privacy'],
+        prereq: ''
+      },
+      {
+        id: 'rsync',
+        name: 'rsync',
+        arName: 'مزامنة ونقل الملفات',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'rsync',
+        description: 'نسخ ومزامنة الملفات محليًا أو عبر SSH مع نقل التغييرات فقط لتوفير البيانات.',
+        enDescription: 'Fast, incremental file copying and synchronization.',
+        install: 'pkg install -y rsync',
+        usage: 'rsync -avz ./src/ user@server:/backup/',
+        tags: ['نسخ', 'مزامنة', 'نقل', 'باك اب', 'backup', 'sync', 'copy', 'ssh'],
+        prereq: ''
+      },
+      {
+        id: 'tor',
+        name: 'Tor',
+        arName: 'التوجيه عبر شبكة Tor',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'tor',
+        description: 'تشغيل خدمة التوجيه المجهول لتمرير الاتصال عبر شبكة الخصوصية Tor.',
+        enDescription: 'Onion routing privacy network daemon.',
+        install: 'pkg install -y tor',
+        usage: 'tor',
+        tags: ['تور', 'خصوصية', 'بروكسي', 'امان', 'tor', 'proxy', 'onion', 'privacy'],
+        prereq: ''
+      },
+      {
+        id: 'proxychains',
+        name: 'ProxyChains-ng',
+        arName: 'تمرير الأدوات عبر بروكسي',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'proxychains-ng',
+        description: 'توجيه اتصال أي أداة عبر خادم SOCKS أو HTTP Proxy.',
+        enDescription: 'Force TCP connections of any tool through proxy servers.',
+        install: 'pkg install -y proxychains-ng',
+        usage: 'proxychains4 curl https://ifconfig.me',
+        tags: ['بروكسي', 'تور', 'خصوصية', 'proxy', 'socks', 'tor', 'proxychains'],
+        prereq: ''
+      },
+      {
+        id: 'socat',
+        name: 'socat',
+        arName: 'جسر متقدم للاتصالات والمنافذ',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'socat',
+        description: 'نقل البيانات وتحويلها بين ملفات ومقابس ومنافذ الشبكة بمرونة عالية.',
+        enDescription: 'Multipurpose bidirectional data relay for sockets and ports.',
+        install: 'pkg install -y socat',
+        usage: 'socat -h',
+        tags: ['شبكة', 'منافذ', 'توجيه', 'socat', 'socket', 'relay', 'tcp'],
+        prereq: ''
+      },
+
+      // === Media & Downloads ===
+      {
+        id: 'yt-dlp',
+        name: 'yt-dlp',
+        arName: 'تحميل الفيديو والصوت بجودة عالية',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'yt-dlp',
+        description: 'أقوى أداة لتحميل الفيديوهات والصوتيات وقوائم التشغيل من يوتيوب ومئات المواقع.',
+        enDescription: 'Download videos, audio, and playlists from hundreds of sites.',
+        install: 'pkg install -y yt-dlp ffmpeg',
+        usage: 'yt-dlp -f "best[height<=720]" "URL"',
+        repo: 'https://github.com/yt-dlp/yt-dlp',
+        tags: ['تحميل', 'فيديو', 'يوتيوب', 'صوت', 'اغاني', 'mp3', 'mp4', 'youtube', 'video', 'audio', 'download'],
+        prereq: 'يُفضّل تثبيت ffmpeg لدمج الصوت والفيديو'
+      },
+      {
+        id: 'ffmpeg',
+        name: 'FFmpeg',
+        arName: 'تحويل وضغط الفيديو والصوت',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'ffmpeg',
+        description: 'العملاق الأول لتحويل الصيغ، قص الفيديو، استخراج الصوت، وضغط الوسائط.',
+        enDescription: 'Complete multimedia framework to convert, cut, and compress media.',
+        install: 'pkg install -y ffmpeg',
+        usage: 'ffmpeg -i video.mp4 -vn audio.mp3',
+        tags: ['فيديو', 'صوت', 'تحويل', 'قص', 'ضغط', 'مونتاج', 'video', 'audio', 'convert', 'mp3', 'mp4'],
+        prereq: ''
+      },
+      {
+        id: 'imagemagick',
+        name: 'ImageMagick',
+        arName: 'تعديل وتحويل الصور',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'imagemagick',
+        description: 'تغيير حجم الصور، تحويل صيغها (PNG/JPG/WEBP)، ودمجها بأمر واحد.',
+        enDescription: 'Resize, convert, and edit images from the command line.',
+        install: 'pkg install -y imagemagick',
+        usage: 'magick input.png -resize 50% output.jpg',
+        tags: ['صور', 'تحويل', 'تعديل', 'حجم', 'ضغط', 'image', 'photo', 'resize', 'png', 'jpg', 'webp'],
+        prereq: ''
+      },
+      {
+        id: 'aria2',
+        name: 'aria2',
+        arName: 'مدير تحميل سريع متعدد الروابط',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'aria2',
+        description: 'تحميل الملفات الكبيرة والتورنت بسرعة عالية عبر تقسيم الاتصال لأجزاء.',
+        enDescription: 'Lightweight multi-protocol & multi-source download utility.',
+        install: 'pkg install -y aria2',
+        usage: 'aria2c -x 8 "URL"',
+        tags: ['تحميل', 'سريع', 'تورنت', 'ملفات', 'download', 'torrent', 'magnet', 'fast'],
+        prereq: ''
+      },
+      {
+        id: 'gallery-dl',
+        name: 'gallery-dl',
+        arName: 'تحميل ألبومات الصور',
+        category: 'media',
+        method: 'pip',
+        pkgName: '',
+        description: 'أداة بايثون لتحميل معارض وألبومات الصور المنظمة من العديد من المواقع.',
+        enDescription: 'Download image galleries and collections from various sites.',
+        install: 'pkg install -y python && pip install gallery-dl',
+        usage: 'gallery-dl "URL"',
+        repo: 'https://github.com/mikf/gallery-dl',
+        tags: ['صور', 'البوم', 'تحميل', 'معرض', 'image', 'gallery', 'download', 'pip'],
+        prereq: 'يتطلب python و pip'
+      },
+      {
+        id: 'exiftool',
+        name: 'ExifTool',
+        arName: 'قراءة ومسح بيانات الصور (Metadata)',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'exiftool',
+        description: 'عرض أو إزالة البيانات المخفية في الصور وملفات PDF مثل نوع الكاميرا والموقع.',
+        enDescription: 'Read, write, and strip metadata in images, videos, and PDFs.',
+        install: 'pkg install -y exiftool',
+        usage: 'exiftool photo.jpg',
+        tags: ['بيانات', 'ميتاداتا', 'صور', 'خصوصية', 'كاميرا', 'metadata', 'exif', 'photo', 'privacy', 'osint'],
+        prereq: ''
+      },
+      {
+        id: 'sox',
+        name: 'SoX',
+        arName: 'معالجة وتعديل الصوتيات',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'sox',
+        description: 'تحويل وقص وإضافة مؤثرات على ملفات الصوت بسرعة من الطرفية.',
+        enDescription: 'Swiss Army knife of sound processing utilities.',
+        install: 'pkg install -y sox',
+        usage: 'sox input.wav output.wav trim 0 10',
+        tags: ['صوت', 'تعديل', 'قص', 'audio', 'sound', 'wav'],
+        prereq: ''
+      },
+      {
+        id: 'pandoc',
+        name: 'Pandoc',
+        arName: 'تحويل المستندات والكتب',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'pandoc',
+        description: 'التحويل بين Markdown و HTML و DOCX و TXT وعشرات صيغ المستندات.',
+        enDescription: 'Universal markup and document format converter.',
+        install: 'pkg install -y pandoc',
+        usage: 'pandoc notes.md -o notes.html',
+        tags: ['مستندات', 'تحويل', 'ملفات', 'وورد', 'markdown', 'docx', 'html', 'convert', 'docs'],
+        prereq: ''
+      },
+      {
+        id: 'rclone',
+        name: 'Rclone',
+        arName: 'مزامنة السحابة (Google Drive وغيرها)',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'rclone',
+        description: 'رفع وتحميل ومزامنة ملفاتك مع أكثر من 40 خدمة تخزين سحابي بسهولة.',
+        enDescription: 'Manage and sync files across cloud storage providers.',
+        install: 'pkg install -y rclone',
+        usage: 'rclone config',
+        repo: 'https://rclone.org',
+        tags: ['سحابة', 'درايف', 'نسخ احتياطي', 'مزامنة', 'google drive', 'cloud', 'sync', 'backup'],
+        prereq: ''
+      },
+      {
+        id: 'croc',
+        name: 'croc',
+        arName: 'إرسال الملفات بأمان بين الأجهزة',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'croc',
+        description: 'نقل الملفات والمجلدات بتشفير كامل بين هاتفك والكمبيوتر باستخدام كود قصير.',
+        enDescription: 'Easily and securely send files between devices using a code.',
+        install: 'pkg install -y croc',
+        usage: 'croc send file.zip',
+        repo: 'https://github.com/schollz/croc',
+        tags: ['ارسال', 'نقل', 'ملفات', 'مشاركة', 'send', 'share', 'transfer', 'encrypted'],
+        prereq: ''
+      },
+      {
+        id: 'syncthing',
+        name: 'Syncthing',
+        arName: 'مزامنة مستمرة بين الهاتف والكمبيوتر',
+        category: 'media',
+        method: 'pkg',
+        pkgName: 'syncthing',
+        description: 'مزامنة مجلداتك تلقائيًا وبشكل مشفر بين أجهزتك بدون سيرفر وسيط.',
+        enDescription: 'Continuous peer-to-peer encrypted file synchronization.',
+        install: 'pkg install -y syncthing',
+        usage: 'syncthing',
+        tags: ['مزامنة', 'ملفات', 'تلقائي', 'هاتف', 'كمبيوتر', 'sync', 'p2p', 'backup'],
+        prereq: ''
+      },
+
+      // === Security & Authorized Auditing ===
+      {
+        id: 'openssl',
+        name: 'OpenSSL',
+        arName: 'التشفير والشهادات الرقمية',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'openssl-tool',
+        description: 'إنشاء مفاتيح التشفير، فحص شهادات SSL للمواقع، وتوليد كلمات مرور عشوائية.',
+        enDescription: 'Cryptography toolkit for SSL/TLS certificates, hashing, and encryption.',
+        install: 'pkg install -y openssl-tool',
+        usage: 'openssl rand -base64 24',
+        tags: ['تشفير', 'شهادة', 'امان', 'باسورد', 'ssl', 'tls', 'encrypt', 'hash', 'password'],
+        prereq: ''
+      },
+      {
+        id: 'gnupg',
+        name: 'GnuPG (GPG)',
+        arName: 'تشفير وتوقيع الملفات',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'gnupg',
+        description: 'تشفير ملفاتك الحساسة ورسائلك والتحقق من التوقيعات الرقمية للبرامج.',
+        enDescription: 'OpenPGP implementation for encrypting and signing files.',
+        install: 'pkg install -y gnupg',
+        usage: 'gpg -c secret.txt',
+        tags: ['تشفير', 'حماية', 'ملفات', 'توقيع', 'gpg', 'pgp', 'encrypt', 'security'],
+        prereq: ''
+      },
+      {
+        id: 'age',
+        name: 'age',
+        arName: 'تشفير ملفات بسيط وحديث',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'age',
+        description: 'أداة تشفير عصرية وسريعة وسهلة الاستخدام كبديل حديث لـ GPG.',
+        enDescription: 'Simple, modern, and secure file encryption tool.',
+        install: 'pkg install -y age',
+        usage: 'age -p -o secret.age secret.txt',
+        tags: ['تشفير', 'حماية', 'ملفات', 'encrypt', 'security', 'modern'],
+        prereq: ''
+      },
+      {
+        id: 'pass',
+        name: 'pass',
+        arName: 'مدير كلمات مرور مشفر',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'pass',
+        description: 'حفظ وإدارة كلمات المرور داخل مجلدات مشفرة باستخدام GPG.',
+        enDescription: 'Standard Unix encrypted password manager.',
+        install: 'pkg install -y pass',
+        usage: 'pass --help',
+        tags: ['باسورد', 'كلمات مرور', 'حفظ', 'تشفير', 'password', 'vault', 'manager'],
+        prereq: 'يتطلب إعداد مفتاح GPG'
+      },
+      {
+        id: 'hydra',
+        name: 'THC-Hydra',
+        arName: 'اختبار قوة كلمات المرور (مصرّح)',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'hydra',
+        description: 'أداة تدقيق أمني لاختبار قوة كلمات مرور الخدمات في بيئات الاختبار المصرّح بها.',
+        enDescription: 'Network login auditing tool for authorized password testing.',
+        install: 'pkg install -y hydra',
+        usage: 'hydra -h',
+        tags: ['فحص', 'امن', 'كلمات مرور', 'اختبار', 'hydra', 'audit', 'security', 'pentest'],
+        prereq: 'للاستخدام التعليمي وعلى أنظمتك المصرّح بها فقط'
+      },
+      {
+        id: 'john',
+        name: 'John the Ripper',
+        arName: 'تدقيق قوة التجزئة (Hashes)',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'john',
+        description: 'اختبار قوة الهاش وكلمات المرور في مختبرات الأمن السيبراني وتحديات CTF.',
+        enDescription: 'Password hash auditing tool for security labs and CTFs.',
+        install: 'pkg install -y john',
+        usage: 'john --test',
+        tags: ['هاش', 'تجزئة', 'فحص', 'امن', 'كلمات مرور', 'hash', 'john', 'ctf', 'audit'],
+        prereq: 'للاستخدام التعليمي والمصرّح به فقط'
+      },
+      {
+        id: 'sqlmap',
+        name: 'SQLMap',
+        arName: 'فحص حقن SQL (مصرّح)',
+        category: 'security',
+        method: 'git',
+        pkgName: '',
+        description: 'أداة مفتوحة المصدر لاكتشاف أخطاء SQL Injection في تطبيقات الويب التي تملكها أو لديك إذن بفحصها.',
+        enDescription: 'Automated SQL injection auditing tool for authorized web testing.',
+        install: 'pkg install -y git python && git clone --depth 1 https://github.com/sqlmapproject/sqlmap.git ~/sqlmap',
+        usage: 'python ~/sqlmap/sqlmap.py --version',
+        repo: 'https://github.com/sqlmapproject/sqlmap',
+        tags: ['فحص', 'ويب', 'ثغرات', 'قواعد بيانات', 'امن', 'sql', 'sqlmap', 'audit', 'pentest', 'security'],
+        prereq: 'يُستخدم فقط على مواقعك أو ضمن تصريح كتابي'
+      },
+      {
+        id: 'nikto',
+        name: 'Nikto',
+        arName: 'فحص إعدادات خوادم الويب',
+        category: 'security',
+        method: 'git',
+        pkgName: '',
+        description: 'فحص خوادم الويب للعثور على ملفات افتراضية وإعدادات قديمة تحتاج تصحيح.',
+        enDescription: 'Web server scanner checking outdated software and misconfigurations.',
+        install: 'pkg install -y git perl && git clone --depth 1 https://github.com/sullo/nikto.git ~/nikto',
+        usage: 'perl ~/nikto/program/nikto.pl -Help',
+        repo: 'https://github.com/sullo/nikto',
+        tags: ['فحص', 'سيرفر', 'ويب', 'امن', 'nikto', 'web', 'scanner', 'audit'],
+        prereq: 'يتطلب perl و git — للاستخدام المصرّح به فقط'
+      },
+      {
+        id: 'gobuster',
+        name: 'Gobuster',
+        arName: 'استكشاف المسارات والنطاقات',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'gobuster',
+        description: 'أداة سريعة بلغة Go لاكتشاف المجلدات والنطاقات الفرعية في اختبارات الأمان المصرّح بها.',
+        enDescription: 'Fast directory, DNS, and vhost discovery tool written in Go.',
+        install: 'pkg install -y gobuster',
+        usage: 'gobuster --help',
+        repo: 'https://github.com/OJ/gobuster',
+        tags: ['فحص', 'مسارات', 'دومين', 'مجلدات', 'gobuster', 'dir', 'dns', 'pentest', 'ctf'],
+        prereq: 'للاستخدام المصرّح به وتحديات CTF فقط'
+      },
+      {
+        id: 'ffuf',
+        name: 'ffuf',
+        arName: 'فحص مسارات ومعاملات الويب',
+        category: 'security',
+        method: 'go',
+        pkgName: '',
+        description: 'أداة سريعة جدًا لاختبار مسارات ومعاملات تطبيقات الويب في بيئات الاختبار.',
+        enDescription: 'Fast web fuzzer written in Go for security auditing.',
+        install: 'pkg install -y golang && go install github.com/ffuf/ffuf/v2@latest',
+        usage: 'ffuf -h',
+        repo: 'https://github.com/ffuf/ffuf',
+        tags: ['فحص', 'ويب', 'مسارات', 'سريع', 'ffuf', 'fuzzer', 'web', 'ctf', 'bugbounty'],
+        prereq: 'يتطلب إضافة ~/go/bin إلى PATH'
+      },
+      {
+        id: 'subfinder',
+        name: 'Subfinder',
+        arName: 'اكتشاف النطاقات الفرعية',
+        category: 'security',
+        method: 'go',
+        pkgName: '',
+        description: 'جمع النطاقات الفرعية من مصادر عامة للمساعدة في رسم نطاق الأصول المصرّح بفحصها.',
+        enDescription: 'Passive subdomain discovery tool from ProjectDiscovery.',
+        install: 'pkg install -y golang && go install -v github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest',
+        usage: 'subfinder -d example.com',
+        repo: 'https://github.com/projectdiscovery/subfinder',
+        tags: ['نطاقات', 'دومين', 'فحص', 'استطلاع', 'subdomain', 'subfinder', 'osint', 'recon'],
+        prereq: 'يتطلب golang وإضافة ~/go/bin إلى PATH'
+      },
+      {
+        id: 'httpx',
+        name: 'httpx (ProjectDiscovery)',
+        arName: 'فحص حالة الروابط والسيرفرات',
+        category: 'security',
+        method: 'go',
+        pkgName: '',
+        description: 'أداة سريعة للتحقق من الروابط النشطة، العناوين، التقنيات، وأكواد HTTP.',
+        enDescription: 'Fast multi-purpose HTTP probing toolkit.',
+        install: 'pkg install -y golang && go install -v github.com/projectdiscovery/httpx/cmd/httpx@latest',
+        usage: 'echo "https://example.com" | httpx -title -status-code',
+        repo: 'https://github.com/projectdiscovery/httpx',
+        tags: ['روابط', 'فحص', 'ويب', 'http', 'httpx', 'recon', 'status'],
+        prereq: 'يتطلب golang وإضافة ~/go/bin إلى PATH'
+      },
+      {
+        id: 'nuclei',
+        name: 'Nuclei',
+        arName: 'فحص أمني بالقوالب',
+        category: 'security',
+        method: 'go',
+        pkgName: '',
+        description: 'محرك فحص سريع يعتمد على قوالب YAML لاكتشاف مشاكل التكوين في الخوادم المصرّح بها.',
+        enDescription: 'Template-based vulnerability & misconfiguration scanner.',
+        install: 'pkg install -y golang && go install -v github.com/projectdiscovery/nuclei/v3/cmd/nuclei@latest',
+        usage: 'nuclei -version',
+        repo: 'https://github.com/projectdiscovery/nuclei',
+        tags: ['فحص', 'قوالب', 'امن', 'ثغرات', 'nuclei', 'scan', 'bugbounty', 'security'],
+        prereq: 'يتطلب golang وإضافة ~/go/bin إلى PATH'
+      },
+      {
+        id: 'radare2',
+        name: 'Radare2',
+        arName: 'الهندسة العكسية وتحليل الملفات',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'radare2',
+        description: 'إطار عمل احترافي لتحليل الملفات التنفيذية والبرمجيات في تحديات CTF والبحث الأمني.',
+        enDescription: 'Open-source reverse engineering framework and disassembler.',
+        install: 'pkg install -y radare2',
+        usage: 'r2 -v',
+        repo: 'https://github.com/radareorg/radare2',
+        tags: ['هندسة عكسية', 'تحليل', 'ملفات', 'ctf', 'reverse', 'binary', 'radare2', 'r2'],
+        prereq: ''
+      },
+      {
+        id: 'strace',
+        name: 'strace',
+        arName: 'تتبع نداءات النظام',
+        category: 'security',
+        method: 'pkg',
+        pkgName: 'strace',
+        description: 'مراقبة الملفات والاتصالات ونداءات النظام التي يقوم بها أي برنامج أثناء تشغيله.',
+        enDescription: 'Trace system calls and signals for debugging and analysis.',
+        install: 'pkg install -y strace',
+        usage: 'strace -e trace=openat ls',
+        tags: ['تتبع', 'تحليل', 'ديبج', 'نظام', 'strace', 'debug', 'syscall'],
+        prereq: ''
+      },
+      {
+        id: 'binwalk',
+        name: 'Binwalk',
+        arName: 'تحليل الملفات الثنائية والفيرموير',
+        category: 'security',
+        method: 'pip',
+        pkgName: '',
+        description: 'فحص واستخراج الملفات المدمجة داخل الصور أو ملفات الـ Firmware.',
+        enDescription: 'Firmware analysis and embedded file extraction tool.',
+        install: 'pkg install -y python && pip install binwalk',
+        usage: 'binwalk -h',
+        tags: ['تحليل', 'فيرموير', 'ملفات', 'ctf', 'binwalk', 'firmware', 'extract'],
+        prereq: ''
+      },
+      {
+        id: 'sherlock',
+        name: 'Sherlock',
+        arName: 'البحث عن اسم مستخدم (OSINT)',
+        category: 'security',
+        method: 'git',
+        pkgName: '',
+        description: 'البحث عن توفر أو وجود اسم مستخدم معين عبر مئات الشبكات الاجتماعية.',
+        enDescription: 'Hunt down username availability across social networks (OSINT).',
+        install: 'pkg install -y git python && git clone --depth 1 https://github.com/sherlock-project/sherlock.git ~/sherlock && pip install -r ~/sherlock/requirements.txt',
+        usage: 'python ~/sherlock/sherlock_project --help',
+        repo: 'https://github.com/sherlock-project/sherlock',
+        tags: ['بحث', 'اسم مستخدم', 'حسابات', 'يوزر', 'osint', 'username', 'sherlock', 'social'],
+        prereq: 'للاستخدام المسؤول والتحقق من اسمك أو البحث المفتوح'
+      },
+      {
+        id: 'holehe',
+        name: 'Holehe',
+        arName: 'التحقق من ارتباط الإيميل بالمواقع',
+        category: 'security',
+        method: 'pip',
+        pkgName: '',
+        description: 'أداة OSINT لمعرفة ما إذا كان بريدك الإلكتروني مسجلاً في مواقع مختلفة.',
+        enDescription: 'Check if an email address is registered across websites.',
+        install: 'pkg install -y python && pip install holehe',
+        usage: 'holehe your-email@example.com',
+        repo: 'https://github.com/megadose/holehe',
+        tags: ['ايميل', 'بريد', 'فحص', 'حسابات', 'email', 'osint', 'holehe'],
+        prereq: ''
+      },
+      {
+        id: 'whatweb',
+        name: 'WhatWeb',
+        arName: 'معرفة تقنيات أي موقع',
+        category: 'security',
+        method: 'git',
+        pkgName: '',
+        description: 'التعرف على نظام إدارة المحتوى (WordPress إلخ)، السيرفر، والمكتبات المستخدمة في الموقع.',
+        enDescription: 'Identify CMS, web servers, frameworks, and technologies of a site.',
+        install: 'pkg install -y git ruby && git clone --depth 1 https://github.com/urbanadventurer/WhatWeb.git ~/WhatWeb',
+        usage: '~/WhatWeb/whatweb https://example.com',
+        repo: 'https://github.com/urbanadventurer/WhatWeb',
+        tags: ['موقع', 'تقنيات', 'فحص', 'سيرفر', 'whatweb', 'cms', 'wordpress', 'recon'],
+        prereq: 'يتطلب ruby و git'
+      },
+
+      // === Automation & Productivity ===
+      {
+        id: 'cronie',
+        name: 'Cronie (crontab)',
+        arName: 'جدولة المهام التلقائية',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'cronie',
+        description: 'تشغيل السكربتات والأوامر والنسخ الاحتياطي تلقائيًا في أوقات محددة يوميًا.',
+        enDescription: 'Cron daemon for scheduling recurring automated jobs.',
+        install: 'pkg install -y cronie',
+        usage: 'crontab -e',
+        tags: ['جدولة', 'تلقائي', 'اتمتة', 'وقت', 'cron', 'schedule', 'auto', 'task'],
+        prereq: ''
+      },
+      {
+        id: 'termux-services',
+        name: 'Termux-Services',
+        arName: 'إدارة الخدمات في الخلفية',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'termux-services',
+        description: 'تشغيل وإيقاف الخدمات مثل sshd و nginx و mariadb في الخلفية بنظام runit.',
+        enDescription: 'Service manager (runit) for running background daemons.',
+        install: 'pkg install -y termux-services',
+        usage: 'sv status sshd',
+        tags: ['خدمات', 'خلفية', 'سيرفر', 'تشغيل', 'services', 'daemon', 'sv', 'runit'],
+        prereq: 'أعد تشغيل Termux بعد التثبيت لتفعيل sv'
+      },
+      {
+        id: 'yq',
+        name: 'yq',
+        arName: 'معالجة ملفات YAML و TOML',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'yq',
+        description: 'قراءة وتعديل ملفات YAML و JSON و XML بسرعة من سطر الأوامر.',
+        enDescription: 'Command-line YAML, JSON, and XML processor.',
+        install: 'pkg install -y yq',
+        usage: 'yq --version',
+        tags: ['بيانات', 'يامل', 'ملفات', 'اعدادات', 'yaml', 'json', 'toml', 'yq'],
+        prereq: ''
+      },
+      {
+        id: 'taskwarrior',
+        name: 'Taskwarrior',
+        arName: 'إدارة المهام اليومية',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'taskwarrior',
+        description: 'تنظيم مهامك، مواعيدك، وأولوياتك اليومية بالكامل داخل التيرمينال.',
+        enDescription: 'Powerful command-line task and to-do list manager.',
+        install: 'pkg install -y taskwarrior',
+        usage: 'task add "Finish Boyka project"',
+        tags: ['مهام', 'تنظيم', 'جدول', 'انتاجية', 'todo', 'task', 'productivity'],
+        prereq: ''
+      },
+      {
+        id: 'calcurse',
+        name: 'Calcurse',
+        arName: 'تقويم ومواعيد بالطرفية',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'calcurse',
+        description: 'تقويم تفاعلي مع قائمة مهام وملاحظات مرتبة داخل Termux.',
+        enDescription: 'Text-based calendar and scheduling organizer.',
+        install: 'pkg install -y calcurse',
+        usage: 'calcurse',
+        tags: ['تقويم', 'مواعيد', 'تنظيم', 'calendar', 'schedule', 'notes'],
+        prereq: ''
+      },
+      {
+        id: 'newsboat',
+        name: 'Newsboat',
+        arName: 'قارئ أخبار RSS',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'newsboat',
+        description: 'متابعة المدونات والأخبار التقنية ومقاطع القنوات عبر RSS بدون إعلانات.',
+        enDescription: 'Fast, keyboard-driven RSS/Atom feed reader.',
+        install: 'pkg install -y newsboat',
+        usage: 'newsboat',
+        tags: ['اخبار', 'قراءة', 'مدونات', 'rss', 'feed', 'news'],
+        prereq: ''
+      },
+      {
+        id: 'lynx',
+        name: 'Lynx',
+        arName: 'متصفح إنترنت نصي',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'lynx',
+        description: 'تصفح المواقع والوثائق البرمجية بسرعة فائقة وباستهلاك بيانات شبه معدوم.',
+        enDescription: 'Classic text-based web browser for the terminal.',
+        install: 'pkg install -y lynx',
+        usage: 'lynx https://lite.duckduckgo.com',
+        tags: ['متصفح', 'انترنت', 'مواقع', 'نصي', 'browser', 'web', 'lynx', 'w3m'],
+        prereq: ''
+      },
+
+      // === Customization & Fun ===
+      {
+        id: 'figlet',
+        name: 'Figlet',
+        arName: 'كتابة اسمك بخط ASCII كبير',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'figlet',
+        description: 'تحويل أي اسم مثل BOYKA إلى بنر نصي كبير وجميل يظهر عند فتح Termux.',
+        enDescription: 'Generate large ASCII art text banners like BOYKA.',
+        install: 'pkg install -y figlet',
+        usage: 'figlet -f slant BOYKA',
+        tags: ['بنر', 'اسم', 'زخرفة', 'خط', 'كبير', 'banner', 'ascii', 'boyka', 'logo', 'figlet'],
+        prereq: ''
+      },
+      {
+        id: 'toilet',
+        name: 'Toilet',
+        arName: 'بنرات ملونة ومزخرفة',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'toilet',
+        description: 'صناعة عناوين كبيرة مزخرفة مع تأثيرات وألوان جاهزة داخل التيرمينال.',
+        enDescription: 'Colorful decorative ASCII banner generator.',
+        install: 'pkg install -y toilet',
+        usage: 'toilet -f mono12 -F metal BOYKA',
+        tags: ['بنر', 'الوان', 'زخرفة', 'اسم', 'banner', 'ascii', 'color', 'toilet', 'boyka'],
+        prereq: ''
+      },
+      {
+        id: 'lolcat',
+        name: 'lolcat',
+        arName: 'تلوين النصوص بألوان قوس قزح',
+        category: 'fun',
+        method: 'gem',
+        pkgName: '',
+        description: 'إضافة تدرج لوني جذاب لأي نص أو بنر مثل figlet عند فتح التيرمينال.',
+        enDescription: 'Colorize terminal text and banners with rainbow gradients.',
+        install: 'pkg install -y ruby && gem install lolcat',
+        usage: 'figlet BOYKA | lolcat',
+        tags: ['الوان', 'تلوين', 'بنر', 'قوس قزح', 'مظهر', 'color', 'rainbow', 'lolcat', 'banner'],
+        prereq: 'يتطلب تثبيت ruby'
+      },
+      {
+        id: 'cmatrix',
+        name: 'CMatrix',
+        arName: 'تأثير شاشة المصفوفة (Matrix)',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'cmatrix',
+        description: 'تشغيل تأثير الأحرف الخضراء المتساقطة الشهير من فيلم Matrix.',
+        enDescription: 'Classic falling green code screen animation from The Matrix.',
+        install: 'pkg install -y cmatrix',
+        usage: 'cmatrix -b -C green',
+        tags: ['ماتريكس', 'شاشة', 'شكل', 'ترفيه', 'مصفوفة', 'matrix', 'fun', 'animation', 'green'],
+        prereq: ''
+      },
+      {
+        id: 'cowsay',
+        name: 'Cowsay',
+        arName: 'رسائل ASCII مرحة',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'cowsay',
+        description: 'طباعة رسائلك أو اقتباساتك داخل فقاعة كلام بأشكال ASCII مسلية.',
+        enDescription: 'Display text inside fun ASCII art speech bubbles.',
+        install: 'pkg install -y cowsay',
+        usage: 'cowsay "Welcome Boyka!"',
+        tags: ['ترفيه', 'شكل', 'رسالة', 'مظهر', 'fun', 'ascii', 'cowsay'],
+        prereq: ''
+      },
+      {
+        id: 'fortune',
+        name: 'Fortune',
+        arName: 'حكم واقتباسات عشوائية',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'fortune',
+        description: 'عرض حكم أو عبارات ملهمة أو طريفة عشوائية في كل مرة تشغلها.',
+        enDescription: 'Print random quotes, tips, and fortunes.',
+        install: 'pkg install -y fortune',
+        usage: 'fortune',
+        tags: ['اقتباسات', 'حكم', 'ترفيه', 'quotes', 'fortune', 'fun'],
+        prereq: ''
+      },
+      {
+        id: 'sl',
+        name: 'sl (Steam Locomotive)',
+        arName: 'قطار ASCII داخل التيرمينال',
+        category: 'fun',
+        method: 'pkg',
+        pkgName: 'sl',
+        description: 'أداة مرحة تعرض قطارًا يتحرك عبر الشاشة عندما تكتب sl بدلًا من ls بالخطأ.',
+        enDescription: 'Fun ASCII steam locomotive animation when mistyping ls.',
+        install: 'pkg install -y sl',
+        usage: 'sl',
+        tags: ['قطار', 'ترفيه', 'مرح', 'train', 'fun', 'animation'],
+        prereq: ''
+      },
+      {
+        id: 'boyka-banner',
+        name: 'Boyka Banner (bashrc)',
+        arName: 'تثبيت بنر Boyka عند بدء التشغيل',
+        category: 'fun',
+        method: 'builtin',
+        pkgName: '',
+        description: 'إضافة أمر تلقائي في ملف bashrc ليظهر اسم BOYKA كبيرًا وملونًا كلما فتحت التطبيق.',
+        enDescription: 'Automatically show a big BOYKA banner every time Termux opens.',
+        install: 'pkg install -y figlet ruby && gem install lolcat && echo "clear && figlet -f slant BOYKA | lolcat" >> ~/.bashrc',
+        usage: 'source ~/.bashrc',
+        tags: ['بنر', 'بداية', 'تلقائي', 'ثيم', 'بويكا', 'boyka', 'banner', 'startup', 'bashrc'],
+        prereq: 'يمكنك تخصيصه أكثر من زر «مولّد البنر» بالأعلى'
+      },
+      {
+        id: 'btop',
+        name: 'btop',
+        arName: 'مراقب موارد برسومات حديثة',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'btop',
+        description: 'أحدث واجهة لمراقبة المعالج، الرام، القرص، والشبكة برسومات واضحة داخل الطرفية.',
+        enDescription: 'Modern visual resource monitor for CPU, memory, disks, and network.',
+        install: 'pkg install -y btop',
+        usage: 'btop',
+        repo: 'https://github.com/aristocratos/btop',
+        tags: ['مراقبة', 'رام', 'معالج', 'شبكة', 'اداء', 'monitor', 'cpu', 'ram', 'htop', 'btop'],
+        prereq: ''
+      },
+      {
+        id: 'ncdu',
+        name: 'ncdu',
+        arName: 'تحليل مساحة التخزين والمجلدات',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'ncdu',
+        description: 'اكتشف بسرعة أي المجلدات والملفات تستهلك مساحة هاتفك وحذف غير الضروري منها.',
+        enDescription: 'Interactive disk usage analyzer to find large folders and files.',
+        install: 'pkg install -y ncdu',
+        usage: 'ncdu ~',
+        tags: ['مساحة', 'تخزين', 'ملفات كبيرة', 'تنظيف', 'disk', 'space', 'storage', 'clean'],
+        prereq: ''
+      },
+      {
+        id: 'duf',
+        name: 'duf',
+        arName: 'عرض مساحة الأقراص بشكل مرتب',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'duf',
+        description: 'بديل حديث وملون لأمر df يعرض المساحة المستخدمة والمتاحة في جدول منظم.',
+        enDescription: 'Modern disk usage/free utility with clean colored tables.',
+        install: 'pkg install -y duf',
+        usage: 'duf',
+        tags: ['مساحة', 'اقراص', 'تخزين', 'df', 'disk', 'storage', 'duf'],
+        prereq: ''
+      },
+      {
+        id: 'micro',
+        name: 'Micro Editor',
+        arName: 'محرر نصوص باختصارات عادية (Ctrl+S)',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'micro',
+        description: 'محرر نصوص حديث وسهل جدًا يدعم Ctrl+S للحفظ و Ctrl+C/V للنسخ واللصق واللمس.',
+        enDescription: 'Modern intuitive terminal editor with familiar shortcuts and mouse support.',
+        install: 'pkg install -y micro',
+        usage: 'micro app.py',
+        repo: 'https://github.com/zyedidia/micro',
+        tags: ['محرر', 'سهل', 'نصوص', 'تعديل', 'كود', 'editor', 'micro', 'nano'],
+        prereq: ''
+      },
+      {
+        id: 'unrar',
+        name: 'unrar',
+        arName: 'فك ضغط ملفات RAR',
+        category: 'essentials',
+        method: 'pkg',
+        pkgName: 'unrar',
+        description: 'أداة متخصصة لفك ضغط ملفات الأرشيف بصيغة RAR مباشرة داخل Termux.',
+        enDescription: 'Extract files from RAR compressed archives.',
+        install: 'pkg install -y unrar',
+        usage: 'unrar x archive.rar',
+        tags: ['فك ضغط', 'رار', 'ارشفة', 'ملفات', 'rar', 'extract', 'unrar', 'archive'],
+        prereq: ''
+      },
+      {
+        id: 'tealdeer',
+        name: 'tealdeer (tldr)',
+        arName: 'أمثلة سريعة لأي أمر لينكس',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'tealdeer',
+        description: 'بديل مختصر وعملي لصفحات man يعرض أمثلة استخدام جاهزة لأي أداة فورًا.',
+        enDescription: 'Very fast tldr client showing concise examples for CLI commands.',
+        install: 'pkg install -y tealdeer',
+        usage: 'tldr tar',
+        tags: ['شرح', 'اوامر', 'مساعدة', 'امثلة', 'دليل', 'tldr', 'man', 'help', 'docs'],
+        prereq: 'شغّل tldr --update أول مرة لتحميل الدليل'
+      },
+      {
+        id: 'glow',
+        name: 'Glow',
+        arName: 'قراءة ملفات Markdown بأناقة',
+        category: 'automation',
+        method: 'pkg',
+        pkgName: 'glow',
+        description: 'عرض ملفات README.md والتقارير بتنسيق جميل ومقروء داخل التيرمينال.',
+        enDescription: 'Render Markdown files directly in the terminal with styling.',
+        install: 'pkg install -y glow',
+        usage: 'glow README.md',
+        tags: ['ماركداون', 'قراءة', 'توثيق', 'ملفات', 'markdown', 'readme', 'glow', 'docs'],
+        prereq: ''
+      },
+      {
+        id: 'sshpass',
+        name: 'sshpass',
+        arName: 'أتمتة الدخول بـ SSH في السكربتات',
+        category: 'network',
+        method: 'pkg',
+        pkgName: 'sshpass',
+        description: 'تمرير كلمة مرور SSH داخل سكربتات الأتمتة (يفضل استخدام مفاتيح SSH للأمان).',
+        enDescription: 'Non-interactive SSH password provider for trusted automation scripts.',
+        install: 'pkg install -y sshpass',
+        usage: 'sshpass -V',
+        tags: ['اتصال', 'سيرفر', 'اتمتة', 'سكربت', 'ssh', 'sshpass', 'auto'],
+        prereq: 'مفاتيح SSH أكثر أمانًا للاستخدام الدائم'
+      },
+      {
+        id: 'http-server',
+        name: 'http-server',
+        arName: 'سيرفر محلي فوري للمواقع (npm)',
+        category: 'dev',
+        method: 'npm',
+        pkgName: '',
+        description: 'تشغيل أي مجلد HTML/CSS/JS كسيرفر ويب محلي بضغطة واحدة عبر npm.',
+        enDescription: 'Zero-configuration command-line static HTTP server via npm.',
+        install: 'pkg install -y nodejs && npm install -g http-server',
+        usage: 'http-server -p 8080',
+        repo: 'https://github.com/http-party/http-server',
+        tags: ['سيرفر', 'موقع', 'محلي', 'معاينة', 'ويب', 'server', 'http', 'localhost', 'npm', 'html'],
+        prereq: 'يتطلب Node.js و npm'
+      },
+    ];
+
+    // Safe localStorage helpers
+    const STORAGE_FAVS = 'boyka_termux_favs_v1';
+    const STORAGE_BUNDLE = 'boyka_termux_bundle_v1';
+
+    function loadSet(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+    function saveSet(key, set) {
+      try {
+        localStorage.setItem(key, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    // State
+    let activeCategory = 'all';
+    let activeMethod = 'all';
+    let onlyFavs = false;
+    let searchQuery = '';
+    const favorites = loadSet(STORAGE_FAVS);
+    const bundle = loadSet(STORAGE_BUNDLE);
+    let currentDetailToolId = null;
+    let toastTimer = null;
+
+    // Arabic & English Normalization for smart search
+    function normalizeText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '') // remove Arabic diacritics & tatweel
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/ؤ/g, 'و')
+        .replace(/ئ/g, 'ي')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    const categoryMap = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    // Precompute normalized search haystack per tool
+    const TOOLS_INDEXED = TOOLS.map(t => {
+      const cat = categoryMap[t.category] || { name: '', enName: '' };
+      const haystack = normalizeText([
+        t.name, t.arName, t.description, t.enDescription,
+        t.install, t.usage, t.method, cat.name, cat.enName,
+        ...(t.tags || [])
+      ].join(' '));
+      return { ...t, _haystack: haystack };
+    });
+
+    function escapeHtml(s) {
+      return String(s || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('copy-toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 1900);
+    }
+
+    async function copyText(text, label = 'تم النسخ بنجاح ✓') {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(label);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(label);
+        return true;
+      } catch {
+        showToast('تعذّر النسخ تلقائيًا، انسخ الأمر يدويًا');
+        return false;
+      }
+    }
+
+    function getFilteredTools() {
+      const qNorm = normalizeText(searchQuery);
+      const tokens = qNorm ? qNorm.split(' ').filter(Boolean) : [];
+      return TOOLS_INDEXED.filter(tool => {
+        if (activeCategory !== 'all' && tool.category !== activeCategory) return false;
+        if (activeMethod !== 'all' && tool.method !== activeMethod) return false;
+        if (onlyFavs && !favorites.has(tool.id)) return false;
+        if (tokens.length > 0 && !tokens.every(tok => tool._haystack.includes(tok))) return false;
+        return true;
+      });
+    }
+
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const count = cat.id === 'all'
+          ? TOOLS.length
+          : TOOLS.filter(t => t.category === cat.id).length;
+        const isActive = activeCategory === cat.id;
+        const cls = isActive
+          ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)] font-bold'
+          : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)] font-medium';
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${isActive}"
+            data-cat="${cat.id}"
+            class="cat-tab inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs whitespace-nowrap shrink-0 transition-colors ${cls}"
+          >
+            <span>${escapeHtml(cat.name)}</span>
+            <span class="tabular-nums opacity-80">${count}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toolCardHtml(tool) {
+      const isFav = favorites.has(tool.id);
+      const inBundle = bundle.has(tool.id);
+      const methodLabel = METHOD_LABELS[tool.method] || tool.method;
+      return `
+        <article class="tool-card fade-up flex flex-col justify-between bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 min-w-0">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <button
+                  type="button"
+                  data-open-detail="${escapeHtml(tool.id)}"
+                  class="text-right group focus:outline-none max-w-full"
+                >
+                  <h3 dir="ltr" class="text-sm sm:text-base font-extrabold text-[var(--foreground)] group-hover:text-[var(--primary)] transition-colors truncate">
+                    ${escapeHtml(tool.name)}
+                  </h3>
+                </button>
+                <p class="text-xs font-medium text-[var(--muted-foreground)] mt-0.5 truncate">${escapeHtml(tool.arName)}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <span dir="ltr" class="cmd-box px-2 py-0.5 rounded-md text-xs bg-[var(--background)] border border-[var(--border)] text-[var(--muted-foreground)] font-medium">
+                  ${escapeHtml(methodLabel)}
+                </span>
+                <button
+                  type="button"
+                  data-toggle-fav="${escapeHtml(tool.id)}"
+                  aria-label="${isFav ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}"
+                  aria-pressed="${isFav}"
+                  class="p-1.5 rounded-lg hover:bg-[var(--background)] transition-colors ${isFav ? 'text-[var(--warning)]' : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'}"
+                >
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-xs sm:text-sm text-[var(--foreground)]/85 leading-relaxed line-clamp-2">
+              ${escapeHtml(tool.description)}
+            </p>
+          </div>
+
+          <div class="mt-4 pt-3 border-t border-[var(--border)] space-y-2.5">
+            <div class="flex items-center gap-1.5 bg-[var(--background)] border border-[var(--border)] rounded-xl px-2.5 py-2">
+              <code dir="ltr" class="cmd-box text-xs text-[var(--code-foreground)] flex-1 min-w-0 truncate text-left" title="${escapeHtml(tool.install)}">${escapeHtml(tool.install)}</code>
+              <button
+                type="button"
+                data-copy-install="${escapeHtml(tool.id)}"
+                class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] text-xs font-semibold text-[var(--foreground)] transition-colors"
+                aria-label="نسخ أمر تثبيت ${escapeHtml(tool.name)}"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>نسخ</span>
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <button
+                type="button"
+                data-toggle-bundle="${escapeHtml(tool.id)}"
+                class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border font-semibold transition-colors ${inBundle ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--background)] text-[var(--foreground)] border-[var(--border)] hover:border-[var(--primary)]'}"
+              >
+                <span>${inBundle ? '✓ في الحقيبة' : '+ للحقيبة'}</span>
+              </button>
+              <button
+                type="button"
+                data-open-detail="${escapeHtml(tool.id)}"
+                class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] font-medium transition-colors"
+              >
+                التفاصيل ←
+              </button>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTools() {
+      const container = document.getElementById('tools-container');
+      const emptyState = document.getElementById('empty-state');
+      const summary = document.getElementById('results-summary');
+      const resetBtn = document.getElementById('btn-reset-filters');
+      const clearBtn = document.getElementById('search-clear');
+
+      clearBtn.classList.toggle('hidden', !searchQuery);
+
+      const hasFilters = activeCategory !== 'all' || activeMethod !== 'all' || onlyFavs || Boolean(searchQuery.trim());
+      resetBtn.classList.toggle('hidden', !hasFilters);
+
+      const filtered = getFilteredTools();
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        document.getElementById('empty-state-desc').textContent = onlyFavs && favorites.size === 0
+          ? 'لسه ما حفظتش أي أداة في المفضلة. اضغط علامة النجمة على أي أداة لتظهر هنا.'
+          : 'جرّب تكتب اسم الأداة بالإنجليزي أو كلمة تانية أبسط بالعربي.';
+        summary.textContent = '0 نتائج مطابقة';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      summary.textContent = hasFilters
+        ? `تم العثور على ${filtered.length} أداة من أصل ${TOOLS.length}`
+        : `عرض جميع الأدوات (${filtered.length} أداة)`;
+
+      // When showing "All" and not searching, group cleanly under Boyka category sections
+      if (activeCategory === 'all' && !searchQuery.trim() && !onlyFavs && activeMethod === 'all') {
+        const sections = CATEGORIES.filter(c => c.id !== 'all').map(cat => {
+          const items = filtered.filter(t => t.category === cat.id);
+          if (!items.length) return '';
+          return `
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 pb-2 border-b border-[var(--border)]">
+                <div class="flex items-baseline gap-2.5">
+                  <h2 class="text-lg sm:text-xl font-black text-[var(--foreground)]">${escapeHtml(cat.name)}</h2>
+                  <span dir="ltr" class="bidi-ltr text-xs text-[var(--muted-foreground)] font-medium">${escapeHtml(cat.enName)}</span>
+                </div>
+                <span class="text-xs text-[var(--muted-foreground)] tabular-nums">${items.length} أداة</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                ${items.map(toolCardHtml).join('')}
+              </div>
+            </div>
+          `;
+        }).join('');
+        container.innerHTML = sections;
+      } else {
+        container.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+            ${filtered.map(toolCardHtml).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function updateCountersAndBundleBar() {
+      document.getElementById('stat-total-tools').textContent = TOOLS.length;
+      document.getElementById('stat-total-cats').textContent = CATEGORIES.length - 1;
+      document.getElementById('fav-count').textContent = `(${favorites.size})`;
+      document.getElementById('bundle-count-top').textContent = bundle.size;
+      document.getElementById('bundle-count-bar').textContent = bundle.size;
+      document.getElementById('bundle-bar').classList.toggle('hidden', bundle.size === 0);
+
+      const favBtn = document.getElementById('btn-toggle-favs');
+      favBtn.setAttribute('aria-pressed', String(onlyFavs));
+      if (onlyFavs) {
+        favBtn.classList.add('border-[var(--primary)]', 'bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+        document.getElementById('fav-count').classList.remove('text-[var(--muted-foreground)]');
+      } else {
+        favBtn.classList.remove('border-[var(--primary)]', 'bg-[var(--primary)]', 'text-[var(--primary-foreground)]');
+        document.getElementById('fav-count').classList.add('text-[var(--muted-foreground)]');
+      }
+    }
+
+    function buildBundleScript() {
+      const includeUpdate = document.getElementById('bundle-include-update').checked;
+      const selected = TOOLS.filter(t => bundle.has(t.id));
+      if (selected.length === 0) return '';
+
+      const lines = [];
+      lines.push('#!/data/data/com.termux/files/usr/bin/bash');
+      lines.push('# Boyka Termux Tools — Auto Install Script');
+      if (includeUpdate) {
+        lines.push('pkg update -y && pkg upgrade -y');
+      }
+
+      const pkgNames = [];
+      const extraCmds = [];
+      selected.forEach(t => {
+        if (t.method === 'pkg' && t.pkgName) {
+          t.pkgName.split(/\s+/).filter(Boolean).forEach(p => {
+            if (!pkgNames.includes(p)) pkgNames.push(p);
+          });
+        } else {
+          // Avoid duplicate update line if already included
+          if (t.id === 'update' && includeUpdate) return;
+          extraCmds.push(t.install);
+        }
+      });
+
+      if (pkgNames.length > 0) {
+        lines.push(`pkg install -y ${pkgNames.join(' ')}`);
+      }
+      extraCmds.forEach(c => lines.push(c));
+      return lines.join('\n');
+    }
+
+    function renderBundleModal() {
+      const emptyMsg = document.getElementById('bundle-empty-msg');
+      const content = document.getElementById('bundle-content');
+      const list = document.getElementById('bundle-list');
+      const countEl = document.getElementById('bundle-list-count');
+      const scriptEl = document.getElementById('bundle-script');
+
+      const selected = TOOLS.filter(t => bundle.has(t.id));
+      countEl.textContent = selected.length;
+
+      if (selected.length === 0) {
+        emptyMsg.classList.remove('hidden');
+        content.classList.add('hidden');
+        return;
+      }
+
+      emptyMsg.classList.add('hidden');
+      content.classList.remove('hidden');
+      list.innerHTML = selected.map(t => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]">
+          <span dir="ltr" class="font-semibold">${escapeHtml(t.name)}</span>
+          <button type="button" data-remove-bundle="${escapeHtml(t.id)}" aria-label="إزالة ${escapeHtml(t.name)}" class="text-[var(--muted-foreground)] hover:text-[var(--error)]">×</button>
+        </span>
+      `).join('');
+
+      scriptEl.textContent = buildBundleScript();
+    }
+
+    function openDetail(toolId) {
+      const tool = TOOLS.find(t => t.id === toolId);
+      if (!tool) return;
+      currentDetailToolId = tool.id;
+      const cat = categoryMap[tool.category] || { name: '' };
+
+      document.getElementById('detail-title').textContent = tool.name;
+      document.getElementById('detail-ar-name').textContent = tool.arName;
+      document.getElementById('detail-method-badge').textContent = METHOD_LABELS[tool.method] || tool.method;
+      document.getElementById('detail-category-badge').textContent = cat.name;
+      document.getElementById('detail-desc').textContent = tool.description;
+      document.getElementById('detail-en-desc').textContent = tool.enDescription;
+      document.getElementById('detail-install-cmd').textContent = tool.install;
+      document.getElementById('detail-usage-cmd').textContent = tool.usage || '';
+      document.getElementById('detail-usage-wrap').classList.toggle('hidden', !tool.usage);
+
+      const prereqWrap = document.getElementById('detail-prereq-wrap');
+      if (tool.prereq) {
+        prereqWrap.classList.remove('hidden');
+        document.getElementById('detail-prereq').textContent = tool.prereq;
+      } else {
+        prereqWrap.classList.add('hidden');
+      }
+
+      document.getElementById('detail-tags').innerHTML = (tool.tags || []).map(tag => `
+        <button type="button" data-tag-search="${escapeHtml(tag)}" class="px-2 py-0.5 rounded-md bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:border-[var(--primary)] transition-colors">
+          ${escapeHtml(tag)}
+        </button>
+      `).join('');
+
+      const repoLink = document.getElementById('detail-repo-link');
+      if (tool.repo) {
+        repoLink.href = tool.repo;
+        repoLink.classList.remove('hidden');
+      } else {
+        repoLink.classList.add('hidden');
+      }
+
+      syncDetailButtons();
+      openModal('detail-modal');
+    }
+
+    function syncDetailButtons() {
+      if (!currentDetailToolId) return;
+      const inBundle = bundle.has(currentDetailToolId);
+      const isFav = favorites.has(currentDetailToolId);
+      document.getElementById('detail-bundle-btn').textContent = inBundle ? '✓ مضافة في الحقيبة (إزالة)' : '+ إضافة لحقيبة التثبيت';
+      document.getElementById('detail-fav-btn').textContent = isFav ? '★ في المفضلة' : '☆ حفظ في المفضلة';
+    }
+
+    function updateBannerGenerator() {
+      const rawName = (document.getElementById('banner-name-input').value || 'BOYKA').trim();
+      const safeName = rawName.replace(/[^a-zA-Z0-9 _.-]/g, '').trim() || 'BOYKA';
+      const font = document.getElementById('banner-font-select').value;
+      const useLolcat = document.getElementById('banner-lolcat-check').checked;
+      const installPart = useLolcat
+        ? 'pkg install -y figlet ruby && gem install lolcat'
+        : 'pkg install -y figlet';
+      const renderPart = useLolcat
+        ? `clear && figlet -f ${font} "${safeName}" | lolcat`
+        : `clear && figlet -f ${font} "${safeName}"`;
+      const cmd = `${installPart} && echo '${renderPart}' >> ~/.bashrc && source ~/.bashrc`;
+      document.getElementById('banner-cmd-output').textContent = cmd;
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+      const anyOpen = ['detail-modal', 'bundle-modal', 'guide-modal', 'banner-modal']
+        .some(m => !document.getElementById(m).classList.contains('hidden'));
+      if (!anyOpen) document.body.classList.remove('overflow-hidden');
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.has(id)) {
+        favorites.delete(id);
+        showToast('تمت الإزالة من المفضلة');
+      } else {
+        favorites.add(id);
+        showToast('تم الحفظ في المفضلة ★');
+      }
+      saveSet(STORAGE_FAVS, favorites);
+      updateCountersAndBundleBar();
+      renderTools();
+      syncDetailButtons();
+    }
+
+    function toggleBundle(id) {
+      if (bundle.has(id)) {
+        bundle.delete(id);
+        showToast('تمت الإزالة من الحقيبة');
+      } else {
+        bundle.add(id);
+        showToast('تمت الإضافة لحقيبة التثبيت ✓');
+      }
+      saveSet(STORAGE_BUNDLE, bundle);
+      updateCountersAndBundleBar();
+      renderTools();
+      syncDetailButtons();
+      if (!document.getElementById('bundle-modal').classList.contains('hidden')) {
+        renderBundleModal();
+      }
+    }
+
+    function resetAllFilters() {
+      activeCategory = 'all';
+      activeMethod = 'all';
+      onlyFavs = false;
+      searchQuery = '';
+      document.getElementById('search-input').value = '';
+      document.getElementById('method-filter').value = 'all';
+      renderCategoryTabs();
+      updateCountersAndBundleBar();
+      renderTools();
+    }
+
+    // Event Wiring
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderTools();
+    });
+
+    document.getElementById('search-clear').addEventListener('click', () => {
+      searchQuery = '';
+      const input = document.getElementById('search-input');
+      input.value = '';
+      input.focus();
+      renderTools();
+    });
+
+    document.getElementById('method-filter').addEventListener('change', (e) => {
+      activeMethod = e.target.value;
+      renderTools();
+    });
+
+    document.getElementById('btn-toggle-favs').addEventListener('click', () => {
+      onlyFavs = !onlyFavs;
+      updateCountersAndBundleBar();
+      renderTools();
+    });
+
+    document.getElementById('btn-reset-filters').addEventListener('click', resetAllFilters);
+    document.getElementById('btn-empty-reset').addEventListener('click', resetAllFilters);
+
+    document.querySelectorAll('.quick-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const val = btn.getAttribute('data-quick-search');
+        searchQuery = val;
+        activeCategory = 'all';
+        onlyFavs = false;
+        document.getElementById('search-input').value = val;
+        renderCategoryTabs();
+        updateCountersAndBundleBar();
+        renderTools();
+        document.getElementById('tools-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    document.getElementById('category-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.cat-tab');
+      if (!btn) return;
+      activeCategory = btn.getAttribute('data-cat');
+      renderCategoryTabs();
+      renderTools();
+    });
+
+    document.getElementById('tools-container').addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-install]');
+      if (copyBtn) {
+        const tool = TOOLS.find(t => t.id === copyBtn.getAttribute('data-copy-install'));
+        if (tool) copyText(tool.install, `تم نسخ أمر ${tool.name} ✓`);
+        return;
+      }
+      const favBtn = e.target.closest('[data-toggle-fav]');
+      if (favBtn) {
+        toggleFavorite(favBtn.getAttribute('data-toggle-fav'));
+        return;
+      }
+      const bundleBtn = e.target.closest('[data-toggle-bundle]');
+      if (bundleBtn) {
+        toggleBundle(bundleBtn.getAttribute('data-toggle-bundle'));
+        return;
+      }
+      const detailBtn = e.target.closest('[data-open-detail]');
+      if (detailBtn) {
+        openDetail(detailBtn.getAttribute('data-open-detail'));
+      }
+    });
+
+    // Detail Modal Events
+    document.getElementById('btn-close-detail').addEventListener('click', () => closeModal('detail-modal'));
+    document.getElementById('detail-copy-install').addEventListener('click', () => {
+      copyText(document.getElementById('detail-install-cmd').textContent, 'تم نسخ أمر التثبيت ✓');
+    });
+    document.getElementById('detail-copy-usage').addEventListener('click', () => {
+      copyText(document.getElementById('detail-usage-cmd').textContent, 'تم نسخ مثال التشغيل ✓');
+    });
+    document.getElementById('detail-bundle-btn').addEventListener('click', () => {
+      if (currentDetailToolId) toggleBundle(currentDetailToolId);
+    });
+    document.getElementById('detail-fav-btn').addEventListener('click', () => {
+      if (currentDetailToolId) toggleFavorite(currentDetailToolId);
+    });
+    document.getElementById('detail-tags').addEventListener('click', (e) => {
+      const tagBtn = e.target.closest('[data-tag-search]');
+      if (!tagBtn) return;
+      const val = tagBtn.getAttribute('data-tag-search');
+      searchQuery = val;
+      activeCategory = 'all';
+      document.getElementById('search-input').value = val;
+      closeModal('detail-modal');
+      renderCategoryTabs();
+      renderTools();
+    });
+
+    // Bundle Modal Events
+    const openBundle = () => {
+      renderBundleModal();
+      openModal('bundle-modal');
+    };
+    document.getElementById('btn-open-bundle-top').addEventListener('click', openBundle);
+    document.getElementById('btn-open-bundle-bar').addEventListener('click', openBundle);
+    document.getElementById('btn-close-bundle').addEventListener('click', () => closeModal('bundle-modal'));
+    document.getElementById('btn-copy-bundle-quick').addEventListener('click', () => {
+      const script = buildBundleScript();
+      if (script) copyText(script, 'تم نسخ سكربت الحقيبة بالكامل ✓');
+    });
+    document.getElementById('btn-copy-bundle-script').addEventListener('click', () => {
+      const script = buildBundleScript();
+      if (script) copyText(script, 'تم نسخ سكربت الحقيبة بالكامل ✓');
+    });
+    document.getElementById('bundle-include-update').addEventListener('change', renderBundleModal);
+    document.getElementById('btn-clear-bundle').addEventListener('click', () => {
+      bundle.clear();
+      saveSet(STORAGE_BUNDLE, bundle);
+      updateCountersAndBundleBar();
+      renderTools();
+      renderBundleModal();
+      showToast('تم تفريغ الحقيبة');
+    });
+    document.getElementById('bundle-list').addEventListener('click', (e) => {
+      const rm = e.target.closest('[data-remove-bundle]');
+      if (rm) toggleBundle(rm.getAttribute('data-remove-bundle'));
+    });
+    document.getElementById('btn-download-bundle-sh').addEventListener('click', () => {
+      const script = buildBundleScript();
+      if (!script) return;
+      const blob = new Blob([script + '\n'], { type: 'text/x-shellscript' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'boyka-install.sh';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل boyka-install.sh ✓');
+    });
+
+    // Guide Modal Events
+    document.getElementById('btn-open-guide').addEventListener('click', () => openModal('guide-modal'));
+    document.getElementById('btn-close-guide').addEventListener('click', () => closeModal('guide-modal'));
+    document.getElementById('guide-modal').addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-copy-text]');
+      if (copyBtn) copyText(copyBtn.getAttribute('data-copy-text'));
+    });
+
+    // Banner Generator Modal Events
+    document.getElementById('btn-open-banner').addEventListener('click', () => {
+      updateBannerGenerator();
+      openModal('banner-modal');
+    });
+    document.getElementById('btn-close-banner').addEventListener('click', () => closeModal('banner-modal'));
+    document.getElementById('banner-name-input').addEventListener('input', updateBannerGenerator);
+    document.getElementById('banner-font-select').addEventListener('change', updateBannerGenerator);
+    document.getElementById('banner-lolcat-check').addEventListener('change', updateBannerGenerator);
+    document.getElementById('btn-copy-banner-cmd').addEventListener('click', () => {
+      copyText(document.getElementById('banner-cmd-output').textContent, 'تم نسخ أمر بنر Boyka ✓');
+    });
+
+    // Close modals on backdrop click or Escape; "/" focuses search
+    ['detail-modal', 'bundle-modal', 'guide-modal', 'banner-modal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['detail-modal', 'bundle-modal', 'guide-modal', 'banner-modal'].forEach(closeModal);
+      } else if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA' && document.activeElement.tagName !== 'SELECT') {
+        e.preventDefault();
+        const input = document.getElementById('search-input');
+        input.focus();
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+
+    // Initial Render
+    renderCategoryTabs();
+    updateCountersAndBundleBar();
+    renderTools();
+    updateBannerGenerator();
+
+    // Standalone theme toggle
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    try {
+      if (localStorage.getItem('boyka_theme') === 'light') {
+        document.documentElement.classList.add('light');
+      }
+    } catch {}
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const isLight = document.documentElement.classList.toggle('light');
+        try { localStorage.setItem('boyka_theme', isLight ? 'light' : 'dark'); } catch {}
+      });
+    }
+  </script>
+</body>
+</html>
